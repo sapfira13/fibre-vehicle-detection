@@ -19,23 +19,12 @@ This is a supervised binary classification problem on 2D signal data (fibre loca
 
 The task and the data come from the
 [OFC 2027 ML Challenge – Fibre-Optic Vehicle Detection](https://ofc-ml-challenge.github.io/ofc-2027-ml-challenge/),
-run by the University of Bristol (Smart Internet Lab) for the OFC 2027 conference. Three
-co-located optical fibres follow the same road route in Bristol, UK, near a railway bridge. Each
-fibre is read by a different instrument:
-
-| Instrument                   | What it records                                                              | Sampling                               |
-| ---------------------------- | ---------------------------------------------------------------------------- | -------------------------------------- |
-| DAS                          | Mean phase and RMS phase fluctuation at points along the fibre (16-bit PNGs) | Raw 10 kHz, image bins of about 50 ms  |
-| PM1000 polarisation analyser | Normalised Stokes parameters, optical power, degree of polarisation          | About 43 irregular readings per second |
-| Coherent receiver            | Two relative Stokes vectors per waveform burst                               | About one burst per second             |
-
-The challenge has three tasks and four prediction columns: DAS detection (`p_das`), detection
-with each polarisation instrument alone (`p_pm1000`, `p_coherent`) and fusion of the two
-polarisation instruments (`p_fusion`). The leaderboard score is
-
-```
-Score = [AP_DAS + (AP_PM1000 + AP_coherent) / 2 + AP_fusion] / 3
-```
+run by the University of Bristol (Smart Internet Lab) for the OFC 2027 conference. Several
+co-located optical fibres follow the same road route in Bristol, UK, near a railway bridge, and
+are read by different instruments. This project uses only the **DAS** fibre: the mean phase and
+the RMS phase fluctuation at points along the fibre, recorded at 10 kHz and stored as 16-bit
+PNG images with time bins of about 50 ms. In the challenge this is **Task 1** (prediction
+column `p_das`, scored by Average Precision).
 
 The official rules that matter for this project:
 
@@ -107,10 +96,10 @@ Dataset: Day 1 training split of the Kaggle competition
 recorded on 13 November 2026. The data is used here for educational purposes only; all rights
 belong to the competition organisers.
 
-The competition has three instruments on three co-located fibres (DAS, PM1000 polarimeter,
-coherent receiver) and three tasks. This project solves only **Task 1 - vehicle detection with
-DAS**, because DAS data are images (fibre location × time) and fit a convolutional network well,
-and because one well-packaged model is enough for this assignment.
+The challenge also has tasks for other sensing instruments on the same route. This project
+solves only **Task 1 - vehicle detection with DAS**, because DAS data are images (fibre
+location × time) and fit a convolutional network well, and because one well-packaged model is
+enough for this assignment.
 
 The training split has about 74 MB:
 
