@@ -302,9 +302,22 @@ uv run dvc remote modify --local models_storage user <yandex-login>
 uv run dvc remote modify --local models_storage password <app-password>
 
 uv run dvc add data/raw
-uv run dvc push -r data_storage data/raw.dvc
-uv run dvc add models/das_detector.ckpt models/das_detector.onnx
-uv run dvc push -r models_storage models/das_detector.ckpt.dvc models/das_detector.onnx.dvc
+uv run dvc push -r data_storage -j 1 data/raw.dvc
+uv run dvc add models/das_detector.ckpt models/das_detector.onnx models/das_detector.plan
+uv run dvc push -r models_storage -j 1 models/das_detector.ckpt.dvc models/das_detector.onnx.dvc models/das_detector.plan.dvc
+```
+
+`-j 1` uploads one file at a time. Without it DVC sends many files in parallel, and Yandex
+Disk answers `429 Too Many Requests`. If this happens anyway, wait a minute and run the same
+command again: files that are already uploaded are skipped. The remote folders
+(`fibre-vehicle-detection/dvc/data` and `.../models`) must exist on the disk before the first
+push; DVC does not create them on Yandex Disk.
+
+To check that the remote has everything:
+
+```bash
+uv run dvc status -c -r data_storage data/raw.dvc
+uv run dvc status -c -r models_storage models/das_detector.ckpt.dvc models/das_detector.onnx.dvc models/das_detector.plan.dvc
 ```
 
 ## Train
