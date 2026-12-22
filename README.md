@@ -15,6 +15,42 @@ works in any light and weather and does not film people.
 
 This is a supervised binary classification problem on 2D signal data (fibre location × time).
 
+### Context: the OFC 2027 ML Challenge
+
+The task and the data come from the
+[OFC 2027 ML Challenge – Fibre-Optic Vehicle Detection](https://ofc-ml-challenge.github.io/ofc-2027-ml-challenge/),
+run by the University of Bristol (Smart Internet Lab) for the OFC 2027 conference. Three
+co-located optical fibres follow the same road route in Bristol, UK, near a railway bridge. Each
+fibre is read by a different instrument:
+
+| Instrument                   | What it records                                                              | Sampling                               |
+| ---------------------------- | ---------------------------------------------------------------------------- | -------------------------------------- |
+| DAS                          | Mean phase and RMS phase fluctuation at points along the fibre (16-bit PNGs) | Raw 10 kHz, image bins of about 50 ms  |
+| PM1000 polarisation analyser | Normalised Stokes parameters, optical power, degree of polarisation          | About 43 irregular readings per second |
+| Coherent receiver            | Two relative Stokes vectors per waveform burst                               | About one burst per second             |
+
+The challenge has three tasks and four prediction columns: DAS detection (`p_das`), detection
+with each polarisation instrument alone (`p_pm1000`, `p_coherent`) and fusion of the two
+polarisation instruments (`p_fusion`). The leaderboard score is
+
+```
+Score = [AP_DAS + (AP_PM1000 + AP_coherent) / 2 + AP_fusion] / 3
+```
+
+The official rules that matter for this project:
+
+- for every query, only sensor data available **at or before the query time** may be used, with at
+  most **120 seconds of history**;
+- video and reference labels may not be used at inference;
+- every query must get a probability, even when the sensor data are missing or invalid;
+- the test set has 1,110 query seconds (673 public, 437 private), 180 of them are scored in each
+  period; the organisers also plan a final check on recordings from unseen dates.
+
+Important dates of the challenge: data release on 2 December 2026, submission deadline on
+30 January 2027, finalists on 15 February 2027, winners at OFC 2027 (7-11 March 2027).
+
+This homework project solves only **Task 1 (DAS)**; the reasons are given in the Data section.
+
 ## Input and Output Data Format
 
 The model takes a folder in the competition format:
@@ -71,23 +107,37 @@ Dataset: Day 1 training split of the Kaggle competition
 recorded on 13 November 2026. The data is used here for educational purposes only; all rights
 belong to the competition organisers.
 
-The competition has three instruments on the same fibre (DAS, PM1000 polarimeter, coherent
-receiver) and three tasks. This project solves only **Task 1 - vehicle detection with DAS**,
-because DAS data are images (fibre location × time) and fit a convolutional network well.
+The competition has three instruments on three co-located fibres (DAS, PM1000 polarimeter,
+coherent receiver) and three tasks. This project solves only **Task 1 - vehicle detection with
+DAS**, because DAS data are images (fibre location × time) and fit a convolutional network well,
+and because one well-packaged model is enough for this assignment.
 
 The training split has about 74 MB:
 
 - 17 DAS chunks (about 17 minutes of recording), 2 PNG images and 1 JSON file in each;
 - `query_index.csv` - 840 query seconds;
 - `train_query_labels.csv` - the same seconds with the label `p_vehicle` (1 = a vehicle passed).
-  Labels were made from a video camera next to the road.
+
+How the labels are defined (from the challenge description):
+
+- labels come from a CCTV camera; the negative seconds were checked against CCTV that covers the
+  whole monitored road and contain no vehicle;
+- a vehicle passage produces a sensing response that lasts **30-60 seconds**, but each event is
+  marked by **one reference second**. The positive label marks this reference, not every second
+  of the response.
+
+This explains what the EDA shows ([`EDA.ipynb`](EDA.ipynb)): a vehicle is visible on the fibre
+for many seconds before and after its label, so the model has to recognise the right moment of
+an event, not just the presence of vibration.
 
 Possible challenges:
 
 - strong class imbalance: only 5% of seconds have a vehicle;
 - very few positive examples (42 in total, 6 in validation), so the validation metrics are noisy;
 - gaps and invalid pixels in the recording;
-- the sensor and video clocks may be slightly shifted.
+- the sensor and video clocks may be slightly shifted;
+- one event = one labelled second inside a 30-60 s response, so seconds right before and after a
+  label look like a vehicle but are labelled 0.
 
 ## Modeling
 

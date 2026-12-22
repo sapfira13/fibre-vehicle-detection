@@ -1,0 +1,12 @@
+raw_dir: data/raw
+processed_dir: data/processed
+train_split: train
+das_subdir: DAS
+query_file: query_index.csv
+labels_file: train_query_labels.csv
+query_id_column: query_id
+query_time_column: query_time_us
+label_column: p_vehicle
+dvc_remote: data_storage
+public_url: https://github.com/sapfira13/fibre-vehicle-detection/releases/download/data-v1/das_train.zip
+download_timeout_seconds: 600

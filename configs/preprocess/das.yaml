@@ -1,0 +1,5 @@
+row_pool_factor: 16
+rms_epsilon_rad: 1.0e-4
+column_us: 50000
+window_seconds: 8
+max_history_seconds: 120

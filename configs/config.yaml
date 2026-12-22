@@ -1,0 +1,11 @@
+defaults:
+  - data: das
+  - preprocess: das
+  - model: cnn
+  - train: default
+  - logging: mlflow
+  - export: default
+  - infer: default
+  - _self_
+
+seed: 42

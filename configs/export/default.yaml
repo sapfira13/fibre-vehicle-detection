@@ -1,0 +1,15 @@
+checkpoint_path: models/das_detector.ckpt
+onnx_path: models/das_detector.onnx
+opset_version: 17
+input_name: das_window
+output_name: probability
+tensorrt_path: models/das_detector.plan
+tensorrt_fp16: true
+tensorrt_workspace_mb: 1024
+max_batch_size: 32
+optimal_batch_size: 8
+models_dvc_remote: models_storage
+triton_repository: triton/model_repository
+triton_model_name: das_detector
+triton_url: localhost:8000
+triton_example_count: 8

@@ -1,0 +1,28 @@
+repos:
+  # Basic checks for all files
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-yaml
+      - id: check-toml
+      - id: check-json
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: check-added-large-files
+        # The EDA notebook keeps its plots, so it is about 850 KB
+        args: [--maxkb=1000]
+      - id: check-merge-conflict
+
+  # Ruff replaces black + isort + flake8 (settings are in pyproject.toml)
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.5
+    hooks:
+      - id: ruff-check
+      - id: ruff-format
+
+  # Prettier formats non-Python files (YAML, Markdown, JSON)
+  - repo: https://github.com/rbubley/mirrors-prettier
+    rev: v3.10.1
+    hooks:
+      - id: prettier
+        types_or: [yaml, markdown, json]
