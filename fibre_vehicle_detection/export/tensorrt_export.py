@@ -33,8 +33,13 @@ def build_tensorrt_engine(
         trt.MemoryPoolType.WORKSPACE,
         export_cfg.tensorrt_workspace_mb * BYTES_PER_MEGABYTE,
     )
-    if export_cfg.tensorrt_fp16:
-        builder_config.set_flag(trt.BuilderFlag.FP16)
+    fp16_flag = getattr(trt.BuilderFlag, "FP16", None)
+    if export_cfg.tensorrt_fp16 and fp16_flag is not None:
+        builder_config.set_flag(fp16_flag)
+    elif export_cfg.tensorrt_fp16:
+        # TensorRT 11 builds strongly typed networks only: the precision comes
+        # from the ONNX graph (FP32 here), and the FP16 builder flag is gone.
+        logger.warning("TensorRT %s has no FP16 flag, building in FP32", trt.__version__)
 
     input_tensor = network.get_input(0)
     window_shape = tuple(input_tensor.shape)[1:]

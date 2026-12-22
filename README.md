@@ -366,8 +366,10 @@ uv sync --extra tensorrt
 uv run python -m fibre_vehicle_detection.commands export_tensorrt
 ```
 
-The engine is saved to `models/das_detector.plan` (dynamic batch from 1 to 32, FP16). Settings
-are in `configs/export/default.yaml`.
+The engine is saved to `models/das_detector.plan` with a dynamic batch from 1 to 32. With
+TensorRT 10 it is built in FP16 (`export.tensorrt_fp16`); TensorRT 11 builds only strongly typed
+networks, so there the engine keeps the FP32 precision of the ONNX model. Settings are in
+`configs/export/default.yaml`.
 
 ### Triton Inference Server
 
