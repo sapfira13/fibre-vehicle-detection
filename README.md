@@ -291,9 +291,9 @@ For the owner, to save new data or models:
 
 ```bash
 uv run dvc add data/raw
-uv run dvc push -r data_storage
+uv run dvc push -r data_storage data/raw.dvc
 uv run dvc add models/das_detector.ckpt models/das_detector.onnx
-uv run dvc push -r models_storage
+uv run dvc push -r models_storage models/das_detector.ckpt.dvc models/das_detector.onnx.dvc
 ```
 
 ## Train

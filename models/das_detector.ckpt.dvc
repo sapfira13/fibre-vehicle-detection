@@ -1,0 +1,5 @@
+outs:
+- md5: 1b670f927e81031ed8315989ca901a68
+  size: 315921
+  hash: md5
+  path: das_detector.ckpt

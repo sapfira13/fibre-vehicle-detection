@@ -1,0 +1,5 @@
+outs:
+- md5: 9fbb50978fc22c473357f2a68e2508b7
+  size: 99513
+  hash: md5
+  path: das_detector.onnx
