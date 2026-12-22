@@ -16,3 +16,7 @@ monitor_metric: val_ap
 checkpoint_dir: models
 checkpoint_name: das_detector
 plots_dir: plots
+plot:
+  figure_size: [6, 4]
+  marker: o
+  grid_alpha: 0.3

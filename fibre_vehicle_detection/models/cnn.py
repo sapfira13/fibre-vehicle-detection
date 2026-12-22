@@ -3,14 +3,16 @@
 import torch
 from torch import nn
 
+POOL_SIZE = 2
+
 
 def conv_block(in_channels: int, out_channels: int, kernel_size: int) -> nn.Sequential:
     """Conv -> BatchNorm -> ReLU -> 2x2 max pooling."""
     return nn.Sequential(
-        nn.Conv2d(in_channels, out_channels, kernel_size, padding=kernel_size // 2),
+        nn.Conv2d(in_channels, out_channels, kernel_size, padding="same"),
         nn.BatchNorm2d(out_channels),
         nn.ReLU(inplace=True),
-        nn.MaxPool2d(2),
+        nn.MaxPool2d(POOL_SIZE),
     )
 
 

@@ -2,4 +2,5 @@ data_dir: data/raw/train
 checkpoint_path: models/das_detector.ckpt
 output_path: predictions/das_predictions.csv
 prediction_column: p_das
+probability_decimals: 6
 batch_size: 64

@@ -100,7 +100,10 @@ def run_training(cfg: DictConfig) -> Path:
     trainer.fit(module, datamodule=datamodule)
 
     plot_paths = save_metric_plots(
-        mlflow_logger.experiment, mlflow_logger.run_id, resolve_path(cfg.train.plots_dir)
+        mlflow_logger.experiment,
+        mlflow_logger.run_id,
+        resolve_path(cfg.train.plots_dir),
+        cfg.train.plot,
     )
     for plot_path in plot_paths:
         mlflow_logger.experiment.log_artifact(

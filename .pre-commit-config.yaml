@@ -9,8 +9,6 @@ repos:
       - id: end-of-file-fixer
       - id: trailing-whitespace
       - id: check-added-large-files
-        # The EDA notebook keeps its plots, so it is about 850 KB
-        args: [--maxkb=1000]
       - id: check-merge-conflict
 
   # Ruff replaces black + isort + flake8 (settings are in pyproject.toml)

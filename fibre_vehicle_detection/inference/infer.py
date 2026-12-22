@@ -90,7 +90,11 @@ def predict(
 
 
 def write_predictions(
-    output_path: Path, query_ids: list[str], probabilities: np.ndarray, column: str
+    output_path: Path,
+    query_ids: list[str],
+    probabilities: np.ndarray,
+    column: str,
+    decimals: int,
 ) -> None:
     """Save predictions as a CSV with query_id and probability columns."""
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -98,7 +102,7 @@ def write_predictions(
         writer = csv.writer(csv_file)
         writer.writerow(["query_id", column])
         for query_id, probability in zip(query_ids, probabilities, strict=True):
-            writer.writerow([query_id, f"{probability:.6f}"])
+            writer.writerow([query_id, round(float(probability), decimals)])
 
 
 def report_average_precision(
@@ -124,7 +128,13 @@ def run_inference(cfg: DictConfig) -> Path:
     probabilities = predict(module, dataset, cfg.infer.batch_size)
 
     output_path = resolve_path(cfg.infer.output_path)
-    write_predictions(output_path, query_ids, probabilities, cfg.infer.prediction_column)
+    write_predictions(
+        output_path,
+        query_ids,
+        probabilities,
+        cfg.infer.prediction_column,
+        cfg.infer.probability_decimals,
+    )
     labels_path = data_dir / cfg.data.labels_file
     if labels_path.is_file():
         report_average_precision(labels_path, cfg, query_ids, probabilities)
