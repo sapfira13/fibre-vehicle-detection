@@ -9,7 +9,10 @@ tensorrt_workspace_mb: 1024
 max_batch_size: 32
 optimal_batch_size: 8
 models_dvc_remote: models_storage
-triton_repository: triton/model_repository
+# Not named "triton": a "triton" folder in the project root shadows the triton
+# package that PyTorch looks for and breaks "import torch._dynamo".
+triton_repository: serving/model_repository
 triton_model_name: das_detector
 triton_url: localhost:8000
+triton_timeout_seconds: 60
 triton_example_count: 8

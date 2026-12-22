@@ -385,17 +385,16 @@ networks, so there the engine keeps the FP32 precision of the ONNX model. Settin
 
    ```bash
    docker run --gpus all --rm -p 8000:8000 -p 8001:8001 -p 8002:8002 \
-     -v "$(pwd)/triton/model_repository:/models" \
+     -v "$(pwd)/serving/model_repository:/models" \
      nvcr.io/nvidia/tritonserver:25.01-py3 tritonserver --model-repository=/models
    ```
 
-   In Windows PowerShell use `-v "${PWD}/triton/model_repository:/models"` and write the command
+   In Windows PowerShell use `-v "${PWD}/serving/model_repository:/models"` and write the command
    in one line.
 
 3. Send requests. This command sends a few windows over HTTP and compares the answers with
    PyTorch:
 
    ```bash
-   uv sync --extra serving
    uv run python -m fibre_vehicle_detection.commands triton_infer
    ```

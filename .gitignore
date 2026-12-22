@@ -174,4 +174,4 @@ mlflow.db
 /lightning_logs/
 
 # Generated Triton model repository
-/triton/model_repository/
+/serving/model_repository/

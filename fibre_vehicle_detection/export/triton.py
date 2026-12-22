@@ -1,12 +1,13 @@
 """Triton Inference Server: model repository preparation and a test client.
 
-The HTTP client is an optional dependency (`uv sync --extra serving`), so it is
-loaded only when the client command runs.
+The client talks to Triton through its standard HTTP/REST inference protocol
+(KServe v2) with the standard library, so no extra client package is needed.
 """
 
-import importlib
+import json
 import logging
 import shutil
+import urllib.request
 from pathlib import Path
 
 import numpy as np
@@ -62,15 +63,28 @@ def prepare_model_repository(
 
 def query_triton(windows: np.ndarray, export_cfg: DictConfig) -> np.ndarray:
     """Send a batch of windows to Triton over HTTP and return probabilities."""
-    triton_http = importlib.import_module("tritonclient.http")
-    client = triton_http.InferenceServerClient(url=export_cfg.triton_url)
-    request_input = triton_http.InferInput(
-        export_cfg.input_name, list(windows.shape), TRITON_FLOAT_TYPE
+    model_path = f"/v2/models/{export_cfg.triton_model_name}/infer"
+    url = f"http://{export_cfg.triton_url}{model_path}"
+    request_body = {
+        "inputs": [
+            {
+                "name": export_cfg.input_name,
+                "shape": list(windows.shape),
+                "datatype": TRITON_FLOAT_TYPE,
+                "data": windows.astype(np.float32).ravel().tolist(),
+            }
+        ],
+        "outputs": [{"name": export_cfg.output_name}],
+    }
+    request = urllib.request.Request(
+        url,
+        data=json.dumps(request_body).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
     )
-    request_input.set_data_from_numpy(windows.astype(np.float32))
-    response = client.infer(
-        export_cfg.triton_model_name,
-        inputs=[request_input],
-        outputs=[triton_http.InferRequestedOutput(export_cfg.output_name)],
-    )
-    return response.as_numpy(export_cfg.output_name).reshape(-1)
+    with urllib.request.urlopen(
+        request, timeout=export_cfg.triton_timeout_seconds
+    ) as reply:
+        response_body = json.loads(reply.read())
+    outputs = {item["name"]: item for item in response_body["outputs"]}
+    return np.asarray(outputs[export_cfg.output_name]["data"], dtype=np.float32)
