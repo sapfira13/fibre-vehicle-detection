@@ -126,7 +126,7 @@ How the labels are defined (from the challenge description):
   marked by **one reference second**. The positive label marks this reference, not every second
   of the response.
 
-This explains what the EDA shows ([`EDA.ipynb`](EDA.ipynb)): a vehicle is visible on the fibre
+This explains what the EDA shows ([`notebooks/eda.ipynb`](notebooks/eda.ipynb)): a vehicle is visible on the fibre
 for many seconds before and after its label, so the model has to recognise the right moment of
 an event, not just the presence of vibration.
 
@@ -147,7 +147,7 @@ Possible challenges:
 2. Three feature maps are built: the logarithm of the phase RMS, the absolute phase step between
    neighbouring time bins (wrapped to [0, π]) and the share of valid pixels.
 3. Only the fibre section **480-740 m** is kept: the EDA shows that vehicles are visible only
-   there (see [`EDA.ipynb`](EDA.ipynb), section 7). Neighbouring fibre locations are averaged in
+   there (see [`notebooks/eda.ipynb`](notebooks/eda.ipynb), section 7). Neighbouring fibre locations are averaged in
    groups of 8 (383 → 47 locations, about 5.4 m each). Both settings are in
    `configs/preprocess/das.yaml`.
 4. All chunks are joined into one timeline and cached in `data/processed/train.npz`.
@@ -214,6 +214,7 @@ fibre-vehicle-detection/
 │   ├── export/                 # ONNX, TensorRT and Triton settings
 │   └── infer/                  # input folder and output file
 ├── data/raw.dvc                # DVC pointer to the raw training split
+├── notebooks/eda.ipynb         # exploratory data analysis (DAS theory, signal, labels)
 ├── plots/                      # training plots (loss, AP, ROC AUC, F1)
 ├── fibre_vehicle_detection/    # Python package
 │   ├── commands.py             # single CLI entry point (Fire + Hydra Compose API)
