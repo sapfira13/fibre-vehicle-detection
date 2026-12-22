@@ -31,7 +31,7 @@ from fibre_vehicle_detection.inference.infer import (
 from fibre_vehicle_detection.paths import resolve_path
 from fibre_vehicle_detection.training.train import run_training
 
-logger = logging.getLogger(__name__)
+LOGGER = logging.getLogger(__name__)
 
 HYDRA_VERSION_BASE = "1.3"
 
@@ -47,7 +47,7 @@ def load_config(overrides: tuple[str, ...]) -> DictConfig:
 def download_data(*overrides: str) -> None:
     """Get the raw training split via DVC, or from the public archive."""
     cfg = load_config(overrides)
-    logger.info("Raw data is in %s", ensure_raw_data(cfg.data))
+    LOGGER.info("Raw data is in %s", ensure_raw_data(cfg.data))
 
 
 def preprocess(*overrides: str) -> None:
@@ -59,7 +59,7 @@ def preprocess(*overrides: str) -> None:
     features, _ = load_or_build_features(
         raw_dir / split / cfg.data.das_subdir, cache_path, cfg.preprocess
     )
-    logger.info("Features %s cached in %s", features.shape, cache_path)
+    LOGGER.info("Features %s cached in %s", features.shape, cache_path)
 
 
 def train(*overrides: str) -> None:
@@ -126,9 +126,9 @@ def triton_infer(*overrides: str) -> None:
     for query_id, served, local in zip(
         query_ids, triton_probabilities, torch_probabilities, strict=False
     ):
-        logger.info("%s triton=%.5f torch=%.5f", query_id, served, local)
+        LOGGER.info("%s triton=%.5f torch=%.5f", query_id, served, local)
     max_difference = float(np.abs(triton_probabilities - torch_probabilities).max())
-    logger.info("Max |triton - torch| = %.2e", max_difference)
+    LOGGER.info("Max |triton - torch| = %.2e", max_difference)
 
 
 def main() -> None:

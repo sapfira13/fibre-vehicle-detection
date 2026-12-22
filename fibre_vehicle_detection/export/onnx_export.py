@@ -10,7 +10,7 @@ from fibre_vehicle_detection.data.windows import window_column_count
 from fibre_vehicle_detection.models.cnn import ProbabilityModel
 from fibre_vehicle_detection.models.lightning_module import DasDetectorModule
 
-logger = logging.getLogger(__name__)
+LOGGER = logging.getLogger(__name__)
 
 BATCH_AXIS_NAME = "batch"
 
@@ -45,5 +45,5 @@ def export_onnx(
         opset_version=export_cfg.opset_version,
         dynamo=False,
     )
-    logger.info("ONNX model written to %s", onnx_path)
+    LOGGER.info("ONNX model written to %s", onnx_path)
     return onnx_path

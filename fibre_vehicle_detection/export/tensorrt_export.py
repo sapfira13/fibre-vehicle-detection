@@ -10,7 +10,7 @@ from pathlib import Path
 
 from omegaconf import DictConfig
 
-logger = logging.getLogger(__name__)
+LOGGER = logging.getLogger(__name__)
 
 BYTES_PER_MEGABYTE = 1 << 20
 
@@ -39,7 +39,7 @@ def build_tensorrt_engine(
     elif export_cfg.tensorrt_fp16:
         # TensorRT 11 builds strongly typed networks only: the precision comes
         # from the ONNX graph (FP32 here), and the FP16 builder flag is gone.
-        logger.warning("TensorRT %s has no FP16 flag, building in FP32", trt.__version__)
+        LOGGER.warning("TensorRT %s has no FP16 flag, building in FP32", trt.__version__)
 
     input_tensor = network.get_input(0)
     window_shape = tuple(input_tensor.shape)[1:]
@@ -57,5 +57,5 @@ def build_tensorrt_engine(
         raise RuntimeError("TensorRT engine build failed")
     engine_path.parent.mkdir(parents=True, exist_ok=True)
     engine_path.write_bytes(bytes(serialized_engine))
-    logger.info("TensorRT engine written to %s", engine_path)
+    LOGGER.info("TensorRT engine written to %s", engine_path)
     return engine_path

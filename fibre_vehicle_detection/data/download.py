@@ -14,7 +14,7 @@ from omegaconf import DictConfig
 from fibre_vehicle_detection.constants import PROJECT_ROOT
 from fibre_vehicle_detection.paths import resolve_path
 
-logger = logging.getLogger(__name__)
+LOGGER = logging.getLogger(__name__)
 
 
 def has_split_data(split_dir: Path, das_subdir: str, query_file: str) -> bool:
@@ -28,7 +28,7 @@ def pull_with_dvc(target: Path, remote: str) -> bool:
     try:
         Repo(str(PROJECT_ROOT)).pull(targets=[str(target)], remote=remote)
     except DvcException as error:
-        logger.warning("DVC pull of %s from '%s' failed: %s", target, remote, error)
+        LOGGER.warning("DVC pull of %s from '%s' failed: %s", target, remote, error)
         return False
     return True
 
@@ -38,7 +38,7 @@ def download_data(public_url: str, raw_dir: Path, timeout_seconds: int) -> None:
     raw_dir.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as temp_dir:
         archive_path = Path(temp_dir) / "das_data.zip"
-        logger.info("Downloading %s", public_url)
+        LOGGER.info("Downloading %s", public_url)
         with (
             urllib.request.urlopen(public_url, timeout=timeout_seconds) as response,
             archive_path.open("wb") as archive_file,

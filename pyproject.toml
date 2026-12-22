@@ -50,7 +50,6 @@ extend-include = ["*.ipynb"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "N", "UP"]
-ignore = ["N812"]  # `import lightning as L` is the library convention
 
 [tool.ruff.lint.isort]
 known-first-party = ["fibre_vehicle_detection"]

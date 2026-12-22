@@ -4,7 +4,7 @@ import logging
 import subprocess
 from pathlib import Path
 
-import lightning as L
+import lightning.pytorch as pl
 from lightning.pytorch.callbacks import EarlyStopping, ModelCheckpoint
 from lightning.pytorch.loggers import MLFlowLogger
 from omegaconf import DictConfig, OmegaConf
@@ -15,7 +15,7 @@ from fibre_vehicle_detection.models.lightning_module import DasDetectorModule
 from fibre_vehicle_detection.paths import resolve_path
 from fibre_vehicle_detection.training.plots import save_metric_plots
 
-logger = logging.getLogger(__name__)
+LOGGER = logging.getLogger(__name__)
 
 UNKNOWN_COMMIT = "unknown"
 
@@ -65,7 +65,7 @@ def build_logger(cfg: DictConfig, commit_id: str) -> MLFlowLogger:
 
 def run_training(cfg: DictConfig) -> Path:
     """Train the detector and return the path of the best checkpoint."""
-    L.seed_everything(cfg.seed, workers=True)
+    pl.seed_everything(cfg.seed, workers=True)
     datamodule = DasDataModule(cfg.data, cfg.preprocess, cfg.train)
     datamodule.prepare_data()
     datamodule.setup("fit")
@@ -81,7 +81,7 @@ def run_training(cfg: DictConfig) -> Path:
         save_top_k=1,
         enable_version_counter=False,
     )
-    trainer = L.Trainer(
+    trainer = pl.Trainer(
         max_epochs=cfg.train.max_epochs,
         accelerator=cfg.train.accelerator,
         devices=cfg.train.devices,
@@ -111,7 +111,7 @@ def run_training(cfg: DictConfig) -> Path:
     mlflow_logger.experiment.log_metric(
         mlflow_logger.run_id, f"best_{cfg.train.monitor_metric}", best_score
     )
-    logger.info(
+    LOGGER.info(
         "Best %s %.4f, checkpoint: %s", cfg.train.monitor_metric, best_score, best_path
     )
     return best_path

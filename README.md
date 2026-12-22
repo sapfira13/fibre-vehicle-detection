@@ -345,6 +345,9 @@ uv run python -m fibre_vehicle_detection.commands infer infer.data_dir=path/to/s
 default it is the training split. If the model is not in `models/`, it is pulled with DVC from
 `models_storage`. If the folder also has `train_query_labels.csv`, the AP is printed.
 
+To run the model as a service, use Triton Inference Server: the steps are in
+[Triton Inference Server](#triton-inference-server) below.
+
 ## Production packaging
 
 ### ONNX

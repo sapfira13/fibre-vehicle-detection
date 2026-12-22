@@ -14,7 +14,7 @@ from PIL import Image
 
 from fibre_vehicle_detection.constants import EDGES_FILE_KEY, FEATURES_FILE_KEY
 
-logger = logging.getLogger(__name__)
+LOGGER = logging.getLogger(__name__)
 
 INVALID_PIXEL_CODE = 0
 RMS_CODE_RANGE = 65534
@@ -117,7 +117,7 @@ def load_or_build_features(
     if cache_path.is_file():
         with np.load(cache_path) as cached:
             return cached[FEATURES_FILE_KEY], cached[EDGES_FILE_KEY]
-    logger.info("Preprocessing DAS chunks from %s", das_dir)
+    LOGGER.info("Preprocessing DAS chunks from %s", das_dir)
     features, edges = read_split_features(das_dir, preprocess_cfg)
     cache_path.parent.mkdir(parents=True, exist_ok=True)
     np.savez(cache_path, **{FEATURES_FILE_KEY: features, EDGES_FILE_KEY: edges})

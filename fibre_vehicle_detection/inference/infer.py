@@ -21,7 +21,7 @@ from fibre_vehicle_detection.data.windows import read_queries
 from fibre_vehicle_detection.models.lightning_module import DasDetectorModule
 from fibre_vehicle_detection.paths import resolve_path
 
-logger = logging.getLogger(__name__)
+LOGGER = logging.getLogger(__name__)
 
 
 def ensure_checkpoint(checkpoint_path: Path, models_remote: str) -> Path:
@@ -109,7 +109,7 @@ def report_average_precision(
     label_by_id = dict(zip(label_ids, labels, strict=True))
     targets = torch.tensor([label_by_id[query_id] for query_id in query_ids]).int()
     score = binary_average_precision(torch.from_numpy(probabilities), targets)
-    logger.info("Average precision on %s: %.4f", labels_path.parent.name, float(score))
+    LOGGER.info("Average precision on %s: %.4f", labels_path.parent.name, float(score))
 
 
 def run_inference(cfg: DictConfig) -> Path:
@@ -128,5 +128,5 @@ def run_inference(cfg: DictConfig) -> Path:
     labels_path = data_dir / cfg.data.labels_file
     if labels_path.is_file():
         report_average_precision(labels_path, cfg, query_ids, probabilities)
-    logger.info("Predictions written to %s", output_path)
+    LOGGER.info("Predictions written to %s", output_path)
     return output_path

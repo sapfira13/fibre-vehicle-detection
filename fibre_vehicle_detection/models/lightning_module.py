@@ -1,6 +1,6 @@
 """LightningModule: loss, optimiser and metrics for the DAS detector."""
 
-import lightning as L
+import lightning.pytorch as pl
 import torch
 from torch import nn
 from torchmetrics import MetricCollection
@@ -13,7 +13,7 @@ from torchmetrics.classification import (
 from fibre_vehicle_detection.models.cnn import DasDetector
 
 
-class DasDetectorModule(L.LightningModule):
+class DasDetectorModule(pl.LightningModule):
     """Binary vehicle-passage classifier trained with weighted BCE."""
 
     def __init__(

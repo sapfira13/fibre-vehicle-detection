@@ -1,6 +1,6 @@
 """Dataset and LightningDataModule for DAS vehicle detection."""
 
-import lightning as L
+import lightning.pytorch as pl
 import numpy as np
 import torch
 from omegaconf import DictConfig
@@ -94,7 +94,7 @@ def chronological_split(query_times: np.ndarray, val_fraction: float):
     return order[: len(order) - val_count], order[len(order) - val_count :]
 
 
-class DasDataModule(L.LightningDataModule):
+class DasDataModule(pl.LightningDataModule):
     """Loads the labelled training split and serves train/validation windows."""
 
     def __init__(

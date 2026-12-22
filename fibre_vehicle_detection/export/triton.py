@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 from omegaconf import DictConfig
 
-logger = logging.getLogger(__name__)
+LOGGER = logging.getLogger(__name__)
 
 MODEL_VERSION = "1"
 ONNX_MODEL_FILE = "model.onnx"
@@ -57,7 +57,7 @@ def prepare_model_repository(
         output_name=export_cfg.output_name,
     )
     (model_dir / CONFIG_FILE).write_text(config_text)
-    logger.info("Triton model repository ready in %s", repository_dir)
+    LOGGER.info("Triton model repository ready in %s", repository_dir)
     return model_dir
 
 
