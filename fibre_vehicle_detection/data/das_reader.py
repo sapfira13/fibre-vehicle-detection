@@ -58,14 +58,23 @@ def pool_rows(values: np.ndarray, valid: np.ndarray, factor: int) -> np.ndarray:
     return pooled
 
 
+def distance_rows(metadata: dict, preprocess_cfg: DictConfig) -> np.ndarray:
+    """Mask of fibre locations inside the configured distance range."""
+    distance_m = np.asarray(metadata["location_row_m"])
+    return (distance_m >= preprocess_cfg.distance_min_m) & (
+        distance_m <= preprocess_cfg.distance_max_m
+    )
+
+
 def read_chunk(
     chunk_dir: Path, preprocess_cfg: DictConfig
 ) -> tuple[np.ndarray, np.ndarray]:
     """Turn one DAS chunk into pooled features [channel, location, time] and edges."""
     metadata = json.loads((chunk_dir / "metadata.json").read_text())
     images = metadata["images"]
-    mean_pixels = read_png(chunk_dir / images["phase_mean"]["filename"])
-    rms_pixels = read_png(chunk_dir / images["phase_rms"]["filename"])
+    rows = distance_rows(metadata, preprocess_cfg)
+    mean_pixels = read_png(chunk_dir / images["phase_mean"]["filename"])[rows]
+    rms_pixels = read_png(chunk_dir / images["phase_rms"]["filename"])[rows]
 
     valid = (mean_pixels != INVALID_PIXEL_CODE) & (rms_pixels != INVALID_PIXEL_CODE)
     log_rms = np.log(

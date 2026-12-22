@@ -1,7 +1,7 @@
 val_fraction: 0.2
 batch_size: 32
 num_workers: 0
-max_epochs: 30
+max_epochs: 60
 learning_rate: 1.0e-3
 weight_decay: 1.0e-4
 pos_weight: auto
@@ -11,7 +11,7 @@ accelerator: auto
 devices: 1
 log_every_n_steps: 5
 num_sanity_val_steps: 0
-early_stopping_patience: 10
+early_stopping_patience: 20
 monitor_metric: val_ap
 checkpoint_dir: models
 checkpoint_name: das_detector

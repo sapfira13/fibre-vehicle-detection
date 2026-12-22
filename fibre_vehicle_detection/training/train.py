@@ -13,7 +13,7 @@ from fibre_vehicle_detection.constants import PROJECT_ROOT
 from fibre_vehicle_detection.data.datamodule import DasDataModule
 from fibre_vehicle_detection.models.lightning_module import DasDetectorModule
 from fibre_vehicle_detection.paths import resolve_path
-from fibre_vehicle_detection.training.plots import MetricPlotCallback
+from fibre_vehicle_detection.training.plots import save_metric_plots
 
 logger = logging.getLogger(__name__)
 
@@ -81,7 +81,6 @@ def run_training(cfg: DictConfig) -> Path:
         save_top_k=1,
         enable_version_counter=False,
     )
-    plot_callback = MetricPlotCallback(resolve_path(cfg.train.plots_dir))
     trainer = L.Trainer(
         max_epochs=cfg.train.max_epochs,
         accelerator=cfg.train.accelerator,
@@ -96,15 +95,23 @@ def run_training(cfg: DictConfig) -> Path:
                 mode="max",
                 patience=cfg.train.early_stopping_patience,
             ),
-            plot_callback,
         ],
     )
     trainer.fit(module, datamodule=datamodule)
 
-    for plot_path in plot_callback.save_plots():
+    plot_paths = save_metric_plots(
+        mlflow_logger.experiment, mlflow_logger.run_id, resolve_path(cfg.train.plots_dir)
+    )
+    for plot_path in plot_paths:
         mlflow_logger.experiment.log_artifact(
             mlflow_logger.run_id, str(plot_path), artifact_path="plots"
         )
     best_path = Path(checkpoint_callback.best_model_path)
-    logger.info("Best checkpoint: %s", best_path)
+    best_score = float(checkpoint_callback.best_model_score)
+    mlflow_logger.experiment.log_metric(
+        mlflow_logger.run_id, f"best_{cfg.train.monitor_metric}", best_score
+    )
+    logger.info(
+        "Best %s %.4f, checkpoint: %s", cfg.train.monitor_metric, best_score, best_path
+    )
     return best_path

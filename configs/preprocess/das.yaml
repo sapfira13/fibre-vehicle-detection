@@ -1,4 +1,7 @@
-row_pool_factor: 16
+# Fibre section that carries the vehicle signal (see EDA.ipynb, section 7)
+distance_min_m: 480
+distance_max_m: 740
+row_pool_factor: 8
 rms_epsilon_rad: 1.0e-4
 column_us: 50000
 window_seconds: 8

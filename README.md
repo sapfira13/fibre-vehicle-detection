@@ -146,10 +146,13 @@ Possible challenges:
 1. The PNG images are decoded to radians with the formulas from the dataset documentation.
 2. Three feature maps are built: the logarithm of the phase RMS, the absolute phase step between
    neighbouring time bins (wrapped to [0, π]) and the share of valid pixels.
-3. Neighbouring fibre locations are averaged in groups of 16 (1,102 → 68 locations).
+3. Only the fibre section **480-740 m** is kept: the EDA shows that vehicles are visible only
+   there (see [`EDA.ipynb`](EDA.ipynb), section 7). Neighbouring fibre locations are averaged in
+   groups of 8 (383 → 47 locations, about 5.4 m each). Both settings are in
+   `configs/preprocess/das.yaml`.
 4. All chunks are joined into one timeline and cached in `data/processed/train.npz`.
 5. For each query the last 8 seconds (160 time bins) are cut out: one input is a tensor
-   `[3, 68, 160]`.
+   `[3, 47, 160]`.
 
 ### Model
 
@@ -164,7 +167,8 @@ Training details:
   positives ≈ 19);
 - optimiser - AdamW, learning rate 0.001;
 - augmentation - random shift of the window back in time (up to 250 ms) and Gaussian noise;
-- early stopping and checkpoint selection by validation AP.
+- up to 60 epochs, early stopping after 20 epochs without improvement, checkpoint selection by
+  validation AP.
 
 ### Baseline
 
@@ -173,13 +177,17 @@ the fibre during the last 1-4 seconds. The best stretch gives AP ≈ 0.22 on the
 
 ### Current results (validation part, 168 seconds)
 
-| Model   | AP        | ROC AUC   | F1 (threshold 0.5) |
-| ------- | --------- | --------- | ------------------ |
-| Random  | 0.036     | 0.500     | -                  |
-| **CNN** | **0.302** | **0.884** | 0.125              |
+| Model                                       | AP       | ROC AUC  | F1 (threshold 0.5) |
+| ------------------------------------------- | -------- | -------- | ------------------ |
+| Random                                      | 0.04     | 0.50     | -                  |
+| CNN, whole fibre 250-1000 m (first version) | 0.30     | 0.88     | 0.13               |
+| **CNN, fibre section 480-740 m**            | **0.47** | **0.92** | 0.14               |
 
-The training loss goes down from 1.36 to 0.66 (28 epochs, then early stopping). This is one run
-with one seed and only 6 vehicle seconds in validation, so the numbers should be read with care.
+The current model (last row) is the best epoch (15 of 36) of the training run on an NVIDIA RTX
+3060 Ti with seed 42; the training loss goes down from 1.29 to 0.60. The validation part has
+only 6 vehicle seconds, so AP changes a lot between epochs, seeds and devices: on CPU the same
+setup gave AP 0.36 (seed 42) and 0.24 (seed 1). The numbers should be read with care. Cropping
+the fibre made training more stable: on the whole fibre one run stopped early with AP about 0.2.
 The training plots are in the [`plots`](plots) folder.
 
 ## Deployment
@@ -346,7 +354,7 @@ uv run python -m fibre_vehicle_detection.commands export_onnx
 ```
 
 The model is saved to `models/das_detector.onnx`. Input `das_window`: float32
-`[batch, 3, 68, 160]` (raw features, the normalisation is inside the model). Output
+`[batch, 3, 47, 160]` (raw features, the normalisation is inside the model). Output
 `probability`: float32 `[batch, 1]`.
 
 ### TensorRT
