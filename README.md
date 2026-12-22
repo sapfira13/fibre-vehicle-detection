@@ -265,15 +265,18 @@ fibre-vehicle-detection/
 
 ## Data
 
-The data is stored with [DVC](https://dvc.org/). There are two DVC remotes in `.dvc/config`:
+The data is stored with [DVC](https://dvc.org/) on **Yandex Disk** (through WebDAV). There are
+two DVC remotes in `.dvc/config`:
 
-- `data_storage` - `dvc_storage/data` (the raw training split);
-- `models_storage` - `dvc_storage/models` (trained models).
+- `data_storage` - `webdavs://webdav.yandex.ru/fibre-vehicle-detection/dvc/data` (the raw
+  training split);
+- `models_storage` - `webdavs://webdav.yandex.ru/fibre-vehicle-detection/dvc/models` (trained
+  models).
 
-Both are local folders, so `dvc pull` works only on the owner's computer. For everybody else the
-training split is also published as a public archive (`das_train.zip` in the GitHub release
-`data-v1`), and `download_data()` downloads it from there (the link is `data.public_url` in
-`configs/data/das.yaml`).
+WebDAV needs a login and a password, so `dvc pull` works only for the owner of the disk. For
+everybody else the training split is also published as a public archive (`das_train.zip` in the
+GitHub release `data-v1`), and `download_data()` downloads it from there (the link is
+`data.public_url` in `configs/data/das.yaml`).
 
 You do not need to download the data by hand: `train` and `infer` call it automatically. The
 logic is:
@@ -288,9 +291,16 @@ You can also run it by hand:
 uv run python -m fibre_vehicle_detection.commands download_data
 ```
 
-For the owner, to save new data or models:
+For the owner, to save new data or models. Create an app password in Yandex ID (type "Files",
+WebDAV), then save the login and the password **locally** (they go to `.dvc/config.local`, which
+is not committed to Git):
 
 ```bash
+uv run dvc remote modify --local data_storage user <yandex-login>
+uv run dvc remote modify --local data_storage password <app-password>
+uv run dvc remote modify --local models_storage user <yandex-login>
+uv run dvc remote modify --local models_storage password <app-password>
+
 uv run dvc add data/raw
 uv run dvc push -r data_storage data/raw.dvc
 uv run dvc add models/das_detector.ckpt models/das_detector.onnx
