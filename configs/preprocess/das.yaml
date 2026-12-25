@@ -1,4 +1,7 @@
-# Fibre section that carries the vehicle signal (see EDA.ipynb, section 7)
+# Task 1: DAS only. Fibre section that carries the vehicle signal (see notebooks/eda.ipynb)
+name: das
+sensor_subdirs: [DAS]
+das_subdir: DAS
 distance_min_m: 480
 distance_max_m: 740
 row_pool_factor: 8

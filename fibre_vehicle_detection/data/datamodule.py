@@ -1,4 +1,4 @@
-"""Dataset and LightningDataModule for DAS vehicle detection."""
+"""Dataset and LightningDataModule: windows of sensor features ending at a query."""
 
 import lightning.pytorch as pl
 import numpy as np
@@ -6,8 +6,11 @@ import torch
 from omegaconf import DictConfig
 from torch.utils.data import DataLoader, Dataset
 
-from fibre_vehicle_detection.data.das_reader import load_or_build_features
 from fibre_vehicle_detection.data.download import ensure_raw_data
+from fibre_vehicle_detection.data.features import (
+    features_cache_path,
+    load_or_build_features,
+)
 from fibre_vehicle_detection.data.windows import (
     extract_window,
     fill_missing,
@@ -19,8 +22,8 @@ from fibre_vehicle_detection.paths import resolve_path
 MIN_FEATURE_STD = 1e-6
 
 
-class DasWindowDataset(Dataset):
-    """Windows of DAS features that end at each query time."""
+class WindowDataset(Dataset):
+    """Windows of sensor features that end at each query time."""
 
     def __init__(
         self,
@@ -94,7 +97,7 @@ def chronological_split(query_times: np.ndarray, val_fraction: float):
     return order[: len(order) - val_count], order[len(order) - val_count :]
 
 
-class DasDataModule(pl.LightningDataModule):
+class WindowDataModule(pl.LightningDataModule):
     """Loads the labelled training split and serves train/validation windows."""
 
     def __init__(
@@ -114,24 +117,21 @@ class DasDataModule(pl.LightningDataModule):
         return resolve_path(self.data_cfg.raw_dir) / self.data_cfg.train_split
 
     def cache_path(self):
-        processed_dir = resolve_path(self.data_cfg.processed_dir)
-        return processed_dir / f"{self.data_cfg.train_split}.npz"
-
-    def prepare_data(self) -> None:
-        ensure_raw_data(self.data_cfg)
-        load_or_build_features(
-            self.split_dir() / self.data_cfg.das_subdir,
-            self.cache_path(),
+        return features_cache_path(
+            resolve_path(self.data_cfg.processed_dir),
+            self.split_dir(),
             self.preprocess_cfg,
         )
+
+    def prepare_data(self) -> None:
+        ensure_raw_data(self.data_cfg, self.preprocess_cfg.sensor_subdirs)
+        load_or_build_features(self.split_dir(), self.cache_path(), self.preprocess_cfg)
 
     def setup(self, stage: str | None = None) -> None:
         if self.train_dataset is not None:
             return
         features, edges = load_or_build_features(
-            self.split_dir() / self.data_cfg.das_subdir,
-            self.cache_path(),
-            self.preprocess_cfg,
+            self.split_dir(), self.cache_path(), self.preprocess_cfg
         )
         _, query_times, labels = read_queries(
             self.split_dir() / self.data_cfg.labels_file, self.data_cfg, with_labels=True
@@ -157,13 +157,13 @@ class DasDataModule(pl.LightningDataModule):
             "noise_scale": self.channel_std,
             "preprocess_cfg": self.preprocess_cfg,
         }
-        self.train_dataset = DasWindowDataset(
+        self.train_dataset = WindowDataset(
             query_times=query_times[train_idx],
             labels=train_labels,
             augment_cfg=self.train_cfg,
             **common,
         )
-        self.val_dataset = DasWindowDataset(
+        self.val_dataset = WindowDataset(
             query_times=query_times[val_idx], labels=labels[val_idx], **common
         )
 

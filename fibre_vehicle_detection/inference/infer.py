@@ -1,4 +1,4 @@
-"""Batch inference with a trained checkpoint on one folder of DAS recordings."""
+"""Batch inference with a trained checkpoint on one folder of recordings."""
 
 import csv
 import logging
@@ -10,15 +10,18 @@ from omegaconf import DictConfig
 from torch.utils.data import DataLoader
 from torchmetrics.functional.classification import binary_average_precision
 
-from fibre_vehicle_detection.data.das_reader import load_or_build_features
-from fibre_vehicle_detection.data.datamodule import DasWindowDataset
+from fibre_vehicle_detection.data.datamodule import WindowDataset
 from fibre_vehicle_detection.data.download import (
     ensure_raw_data,
     has_split_data,
     pull_with_dvc,
 )
+from fibre_vehicle_detection.data.features import (
+    features_cache_path,
+    load_or_build_features,
+)
 from fibre_vehicle_detection.data.windows import read_queries
-from fibre_vehicle_detection.models.lightning_module import DasDetectorModule
+from fibre_vehicle_detection.models.lightning_module import VehicleDetectorModule
 from fibre_vehicle_detection.paths import resolve_path
 
 LOGGER = logging.getLogger(__name__)
@@ -35,36 +38,41 @@ def ensure_checkpoint(checkpoint_path: Path, models_remote: str) -> Path:
     return checkpoint_path
 
 
-def ensure_input_dir(data_dir: Path, data_cfg: DictConfig) -> Path:
+def ensure_input_dir(
+    data_dir: Path, data_cfg: DictConfig, sensor_subdirs: list[str]
+) -> Path:
     """Make sure the folder to predict on exists, pulling the raw data if needed."""
-    if not has_split_data(data_dir, data_cfg.das_subdir, data_cfg.query_file):
-        ensure_raw_data(data_cfg)
-    if not has_split_data(data_dir, data_cfg.das_subdir, data_cfg.query_file):
-        raise FileNotFoundError(f"{data_dir} has no DAS folder or query index")
+    subdirs = list(sensor_subdirs)
+    if not has_split_data(data_dir, subdirs, data_cfg.query_file):
+        ensure_raw_data(data_cfg, subdirs)
+    if not has_split_data(data_dir, subdirs, data_cfg.query_file):
+        raise FileNotFoundError(f"{data_dir} has no {subdirs} folders or query index")
     return data_dir
 
 
-def load_detector(checkpoint_path: Path, device: torch.device) -> DasDetectorModule:
+def load_detector(checkpoint_path: Path, device: torch.device) -> VehicleDetectorModule:
     """Load a trained module in evaluation mode."""
-    module = DasDetectorModule.load_from_checkpoint(checkpoint_path, map_location=device)
+    module = VehicleDetectorModule.load_from_checkpoint(
+        checkpoint_path, map_location=device
+    )
     module.eval()
     return module
 
 
 def build_inference_dataset(
-    cfg: DictConfig, data_dir: Path, module: DasDetectorModule
-) -> tuple[list[str], DasWindowDataset]:
+    cfg: DictConfig, data_dir: Path, module: VehicleDetectorModule
+) -> tuple[list[str], WindowDataset]:
     """Prepare windows for every query in the folder's query index."""
-    cache_path = resolve_path(cfg.data.processed_dir) / f"{data_dir.name}.npz"
-    features, edges = load_or_build_features(
-        data_dir / cfg.data.das_subdir, cache_path, cfg.preprocess
+    cache_path = features_cache_path(
+        resolve_path(cfg.data.processed_dir), data_dir, cfg.preprocess
     )
+    features, edges = load_or_build_features(data_dir, cache_path, cfg.preprocess)
     query_ids, query_times, _ = read_queries(
         data_dir / cfg.data.query_file, cfg.data, with_labels=False
     )
     channel_mean = module.detector.channel_mean.squeeze(-1).cpu().numpy()
     channel_std = module.detector.channel_std.squeeze(-1).cpu().numpy()
-    dataset = DasWindowDataset(
+    dataset = WindowDataset(
         features=features,
         edges=edges,
         query_times=query_times,
@@ -77,7 +85,7 @@ def build_inference_dataset(
 
 
 def predict(
-    module: DasDetectorModule, dataset: DasWindowDataset, batch_size: int
+    module: VehicleDetectorModule, dataset: WindowDataset, batch_size: int
 ) -> np.ndarray:
     """Vehicle probabilities for all windows of a dataset."""
     loader = DataLoader(dataset, batch_size=batch_size, shuffle=False)
@@ -118,7 +126,9 @@ def report_average_precision(
 
 def run_inference(cfg: DictConfig) -> Path:
     """Predict a vehicle probability for each query and write them to CSV."""
-    data_dir = ensure_input_dir(resolve_path(cfg.infer.data_dir), cfg.data)
+    data_dir = ensure_input_dir(
+        resolve_path(cfg.infer.data_dir), cfg.data, cfg.preprocess.sensor_subdirs
+    )
     checkpoint_path = ensure_checkpoint(
         resolve_path(cfg.infer.checkpoint_path), cfg.export.models_dvc_remote
     )

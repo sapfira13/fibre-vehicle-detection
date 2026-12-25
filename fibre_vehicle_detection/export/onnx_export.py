@@ -8,17 +8,17 @@ from omegaconf import DictConfig
 
 from fibre_vehicle_detection.data.windows import window_column_count
 from fibre_vehicle_detection.models.cnn import ProbabilityModel
-from fibre_vehicle_detection.models.lightning_module import DasDetectorModule
+from fibre_vehicle_detection.models.lightning_module import VehicleDetectorModule
 
 LOGGER = logging.getLogger(__name__)
 
 BATCH_AXIS_NAME = "batch"
 
 
-def model_input_shape(module: DasDetectorModule, preprocess_cfg: DictConfig) -> tuple:
-    """Shape of one input window: (channels, fibre locations, time bins)."""
-    channels, locations, _ = module.detector.channel_mean.shape
-    return channels, locations, window_column_count(preprocess_cfg)
+def model_input_shape(module: VehicleDetectorModule, preprocess_cfg: DictConfig) -> tuple:
+    """Shape of one input window: (channels, rows, time bins)."""
+    channels, rows, _ = module.detector.channel_mean.shape
+    return channels, rows, window_column_count(preprocess_cfg)
 
 
 def export_onnx(
@@ -28,7 +28,9 @@ def export_onnx(
     preprocess_cfg: DictConfig,
 ) -> Path:
     """Write the detector, including feature normalisation and sigmoid, to ONNX."""
-    module = DasDetectorModule.load_from_checkpoint(checkpoint_path, map_location="cpu")
+    module = VehicleDetectorModule.load_from_checkpoint(
+        checkpoint_path, map_location="cpu"
+    )
     model = ProbabilityModel(module.detector).eval()
     example = torch.zeros((1, *model_input_shape(module, preprocess_cfg)))
     onnx_path.parent.mkdir(parents=True, exist_ok=True)

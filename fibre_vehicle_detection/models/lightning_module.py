@@ -1,4 +1,4 @@
-"""LightningModule: loss, optimiser and metrics for the DAS detector."""
+"""LightningModule: loss, optimiser and metrics of the vehicle detector."""
 
 import lightning.pytorch as pl
 import torch
@@ -10,10 +10,10 @@ from torchmetrics.classification import (
     BinaryF1Score,
 )
 
-from fibre_vehicle_detection.models.cnn import DasDetector
+from fibre_vehicle_detection.models.cnn import WindowDetector
 
 
-class DasDetectorModule(pl.LightningModule):
+class VehicleDetectorModule(pl.LightningModule):
     """Binary vehicle-passage classifier trained with weighted BCE."""
 
     def __init__(
@@ -29,7 +29,7 @@ class DasDetectorModule(pl.LightningModule):
     ) -> None:
         super().__init__()
         self.save_hyperparameters(logger=False)
-        self.detector = DasDetector(
+        self.detector = WindowDetector(
             torch.tensor(channel_mean, dtype=torch.float32),
             torch.tensor(channel_std, dtype=torch.float32),
             conv_channels,

@@ -14,8 +14,8 @@ num_sanity_val_steps: 0
 early_stopping_patience: 20
 monitor_metric: val_ap
 checkpoint_dir: models
-checkpoint_name: das_detector
-plots_dir: plots
+checkpoint_name: ${preprocess.name}_detector
+plots_dir: plots/${preprocess.name}
 plot:
   figure_size: [6, 4]
   marker: o

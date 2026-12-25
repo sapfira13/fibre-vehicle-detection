@@ -1,0 +1,13 @@
+# Task 3: PM1000 and coherent receiver on one time grid (see notebooks/eda_optical.ipynb)
+name: fusion
+sensors: [pm1000, coherent]
+sensor_subdirs: [PM1000, Coherent receiver]
+pm1000_subdir: PM1000
+pm1000_glob: RUN_*/C*/PM1000_*.csv
+coherent_subdir: Coherent receiver
+coherent_file: stokes.csv
+column_us: 200000
+window_seconds: 16
+highpass_seconds: 10
+max_hold_seconds: 6
+max_history_seconds: 120

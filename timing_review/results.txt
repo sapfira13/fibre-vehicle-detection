@@ -1,0 +1,73 @@
+DAS_PM 0 840 3264 contrast jitter 11.5 0.1074 0.404 0.1074
+DAS_PM 0 210 744 rms jitter 1.0 0.24 0.2444 -0.0365
+DAS_PM 210 420 744 contrast jitter 12.0 0.2678 0.2145 0.2559
+DAS_PM 420 630 744 contrast ratio -6.5 0.1565 0.9377 0.1017
+DAS_PM 630 840 744 contrast pm_step -8.25 -0.2145 0.3666 0.0862
+DAS_COH 0 840 416 contrast evm 8.25 0.1765 0.0873 0.1765
+DAS_COH 0 210 105 phase step -9.0 -0.2983 0.7333 0.2643
+DAS_COH 210 420 76 contrast step -11.75 0.4052 0.25 0.0415
+DAS_COH 420 630 103 peak separation -7.75 0.3099 0.4369 0.1546
+DAS_COH 630 840 78 contrast separation -3.75 0.4187 0.2949 0.4145
+PM_COH 0 840 416 pm_step evm -5.75 0.1532 0.8429 0.1532
+PM_COH 0 210 105 pm_step spread -7.0 -0.3334 0.4762 0.1512
+PM_COH 210 420 76 power evm 11.0 -0.3621 0.7763 0.1805
+PM_COH 420 630 103 pm_step separation -4.5 0.3506 0.3883 0.0431
+PM_COH 630 840 78 ratio evm -11.75 0.463 0.0897 0.1397
+DAS_PM 0 rms jitter 1.5 [0.386 0.131]
+DAS_PM 210 contrast jitter 11.25 [ 0.424 -0.002]
+DAS_PM 420 peak pm_step 3.75 [ 0.244 -0.061]
+DAS_PM 630 rms ratio -3.25 [0.28  0.014]
+DAS_COH 0 contrast spread 2.25 [ 0.668 -0.167]
+DAS_COH 210 peak separation -5.75 [-0.443  0.119]
+DAS_COH 420 phase step 4.0 [ 0.498 -0.103]
+DAS_COH 630 contrast separation -3.75 [0.56  0.077]
+PM_COH 0 jitter spread 3.75 [0.581 0.019]
+PM_COH 210 power spread 8.25 [0.412 0.098]
+PM_COH 420 jitter spread -2.25 [-0.583 -0.261]
+PM_COH 630 jitter separation -9.25 [ 0.596 -0.142]
+period 0 420 18 96.8 0.674
+period 105 525 22 91.9 0.7
+period 210 630 24 97.7 0.672
+period 315 735 22 96.8 0.731
+period 420 840 24 100.3 0.775
+period 0 420 18 96.8 0.674
+period 0 525 26 92.1 0.659
+period 0 630 32 95.3 0.648
+period 0 735 36 95.7 0.682
+period 0 840 42 96.1 0.7
+leave block out [np.float64(96.4), np.float64(96.5), np.float64(95.8), np.float64(96.4), np.float64(96.0), np.float64(95.9), np.float64(96.1), np.float64(95.7)]
+AP 300 89.3 [0.2806 0.3814 0.2915 0.3403 0.3879]
+AP 405 96.8 [0.2139 0.2146 0.2024 0.2096 0.2064]
+AP 510 92.7 [0.0776 0.1265 0.0824 0.0776 0.0792]
+AP 615 95.3 [0.2333 0.2385 0.2339 0.2454 0.2268]
+AP 336 89.3 [0.1448 0.1746 0.1465 0.1629 0.1831]
+AP 504 92.7 [0.094  0.1131 0.0963 0.0963 0.096 ]
+AP 672 95.7 [0.3329 0.2595 0.3334 0.2235 0.2519]
+DAS_PM 2 fixed 5 -7.25 0.0 -0.134 -0.040777
+DAS_PM 2 linear 6 -8.75 1.25 -0.157 -0.025432
+DAS_PM 3 fixed 14 12.0 0.0 0.12 0.062131
+DAS_PM 3 linear 6 -8.25 0.5 -0.135 -0.142612
+DAS_COH 2 fixed 7 -11.75 0.0 -0.212 -0.013728
+DAS_COH 2 linear 7 -9.75 1.0 -0.236 0.022493
+DAS_COH 3 fixed 4 10.25 0.0 0.173 0.197334
+DAS_COH 3 linear 14 8.5 1.0 0.185 0.155553
+PM_COH 2 fixed 3 -6.5 0.0 -0.218 -0.021328
+PM_COH 2 linear 3 -7.0 0.75 -0.296 -0.075517
+PM_COH 3 fixed 12 -7.5 0.0 -0.231 0.113368
+PM_COH 3 linear 5 0.75 -0.5 0.24 -0.007651
+period adjust DAS 300 [0.2806 0.3814 0.2901 0.4125]
+period adjust PM 300 [0.2806 0.2915 0.2613 0.3424]
+period adjust DAS 405 [0.2139 0.2146 0.1844 0.2006]
+period adjust PM 405 [0.2139 0.2024 0.2272 0.2321]
+period adjust DAS 510 [0.0776 0.1265 0.0779 0.1398]
+period adjust PM 510 [0.0776 0.0824 0.0856 0.0903]
+period adjust DAS 615 [0.2333 0.2385 0.2186 0.2272]
+period adjust PM 615 [0.2333 0.2339 0.3573 0.346 ]
+period adjust DAS 336 [0.1448 0.1746 0.1432 0.2285]
+period adjust PM 336 [0.1448 0.1465 0.1379 0.2166]
+period adjust DAS 504 [0.094  0.1131 0.0934 0.1151]
+period adjust PM 504 [0.094  0.0963 0.1101 0.1129]
+period adjust DAS 672 [0.3329 0.2595 0.2446 0.256 ]
+period adjust PM 672 [0.3329 0.3334 0.2496 0.2486]
+shift control 0.2527011112075165 0.21750498470580149 0.05714285714285714
+shift control 0.19272383768048015 0.1759220794546 0.30357142857142855

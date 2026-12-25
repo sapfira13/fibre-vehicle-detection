@@ -5,16 +5,11 @@ pixel code 0 marks invalid data, phase RMS uses a fixed logarithmic encoding.
 """
 
 import json
-import logging
 from pathlib import Path
 
 import numpy as np
 from omegaconf import DictConfig
 from PIL import Image
-
-from fibre_vehicle_detection.constants import EDGES_FILE_KEY, FEATURES_FILE_KEY
-
-LOGGER = logging.getLogger(__name__)
 
 INVALID_PIXEL_CODE = 0
 RMS_CODE_RANGE = 65534
@@ -110,15 +105,8 @@ def read_split_features(
     return features[..., order], edges[order]
 
 
-def load_or_build_features(
-    das_dir: Path, cache_path: Path, preprocess_cfg: DictConfig
+def read_das_split(
+    split_dir: Path, preprocess_cfg: DictConfig
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Load cached split features or build and cache them."""
-    if cache_path.is_file():
-        with np.load(cache_path) as cached:
-            return cached[FEATURES_FILE_KEY], cached[EDGES_FILE_KEY]
-    LOGGER.info("Preprocessing DAS chunks from %s", das_dir)
-    features, edges = read_split_features(das_dir, preprocess_cfg)
-    cache_path.parent.mkdir(parents=True, exist_ok=True)
-    np.savez(cache_path, **{FEATURES_FILE_KEY: features, EDGES_FILE_KEY: edges})
-    return features, edges
+    """DAS feature timeline of one split folder."""
+    return read_split_features(split_dir / preprocess_cfg.das_subdir, preprocess_cfg)

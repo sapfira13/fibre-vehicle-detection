@@ -1,5 +1,5 @@
 defaults:
-  - data: das
+  - data: competition
   - preprocess: das
   - model: cnn
   - train: default

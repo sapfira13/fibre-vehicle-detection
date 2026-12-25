@@ -1,7 +1,7 @@
 [project]
 name = "fibre-vehicle-detection"
 version = "0.1.0"
-description = "Road vehicle detection from fibre-optic distributed acoustic sensing (DAS) recordings"
+description = "Road vehicle detection from fibre-optic sensing: DAS, PM1000 polarimeter and coherent receiver"
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
 dependencies = [

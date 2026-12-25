@@ -1,0 +1,942 @@
+[
+  {
+    "experiment": "ofc-optical-eda",
+    "name": "optical-eda-day1",
+    "description": "EDA of PM1000 and coherent receiver (notebooks/eda_optical.ipynb). SOP stays within ~0.4 deg for 16 min; spectrum flat above 1 Hz; event-triggered averages, single features over windows/lags and correlation with DAS energy are at chance. Coherent capture schedule changes (fast periods 250-380 s and 680-790 s hold 14 of 42 vehicles), so schedule-dependent features are excluded.",
+    "params": {
+      "data": "train Day 1",
+      "pm1000_rate_hz": 49,
+      "coherent_median_gap_s": 1.2
+    },
+    "metrics": {
+      "sop_spread_deg_p99": 0.4,
+      "vehicles_in_fast_capture": 14,
+      "best_single_feature_auc": 0.65
+    },
+    "tags": {},
+    "artifacts": ["notebooks/eda_optical.ipynb"]
+  },
+  {
+    "experiment": "ofc-optical-validation",
+    "name": "cnn-pm1000-seed-sweep",
+    "description": "CNN (preprocess=pm1000, window 16 s, 200 ms columns) trained with 5 seeds; chronological 80/20 split, 6 vehicles in validation. Best-epoch val AP.",
+    "params": {
+      "preprocess": "pm1000",
+      "seeds": "42,1,2,3,4",
+      "window_seconds": 16,
+      "column_ms": 200
+    },
+    "metrics": {
+      "val_ap_seed_42": 0.2206,
+      "val_ap_seed_1": 0.0678,
+      "val_ap_seed_2": 0.2581,
+      "val_ap_seed_3": 0.1267,
+      "val_ap_seed_4": 0.1344,
+      "val_ap_mean": 0.16152,
+      "val_ap_min": 0.0678,
+      "val_ap_max": 0.2581,
+      "random_ap": 0.036
+    },
+    "tags": {},
+    "artifacts": []
+  },
+  {
+    "experiment": "ofc-optical-validation",
+    "name": "cnn-pm1000-label-shift-control",
+    "description": "Same CNN trained on labels shifted by -120/-60/+60/+120 s (wrong labels). If it scores like with true labels, the model sees no vehicles. Result: same or higher AP than with true labels -> no vehicle signal.",
+    "params": {
+      "preprocess": "pm1000",
+      "shifts_s": "-120,-60,60,120",
+      "seeds": "42,1,2"
+    },
+    "metrics": {
+      "val_ap_shift_m120_seed_42": 0.1479,
+      "val_ap_shift_m120_seed_1": 0.0594,
+      "val_ap_shift_m120_seed_2": 0.042,
+      "val_ap_shift_m60_seed_42": 0.3173,
+      "val_ap_shift_m60_seed_1": 0.1588,
+      "val_ap_shift_m60_seed_2": 0.0662,
+      "val_ap_shift_p60_seed_42": 0.1138,
+      "val_ap_shift_p60_seed_1": 0.091,
+      "val_ap_shift_p60_seed_2": 0.1623,
+      "val_ap_shift_p120_seed_42": 0.149,
+      "val_ap_shift_p120_seed_1": 0.0601,
+      "val_ap_shift_p120_seed_2": 0.1543,
+      "val_ap_mean": 0.12684166666666666,
+      "random_ap_range_low": 0.024,
+      "random_ap_range_high": 0.06
+    },
+    "tags": {},
+    "artifacts": []
+  },
+  {
+    "experiment": "ofc-optical-validation",
+    "name": "cnn-coherent-seed-sweep",
+    "description": "CNN (preprocess=coherent, window 16 s, 200 ms columns) trained with 5 seeds; chronological 80/20 split, 6 vehicles in validation. Best-epoch val AP.",
+    "params": {
+      "preprocess": "coherent",
+      "seeds": "42,1,2,3,4",
+      "window_seconds": 16,
+      "column_ms": 200
+    },
+    "metrics": {
+      "val_ap_seed_42": 0.029,
+      "val_ap_seed_1": 0.0313,
+      "val_ap_seed_2": 0.0381,
+      "val_ap_seed_3": 0.0307,
+      "val_ap_seed_4": 0.0317,
+      "val_ap_mean": 0.03216,
+      "val_ap_min": 0.029,
+      "val_ap_max": 0.0381,
+      "random_ap": 0.036
+    },
+    "tags": {},
+    "artifacts": []
+  },
+  {
+    "experiment": "ofc-optical-validation",
+    "name": "cnn-coherent-label-shift-control",
+    "description": "Same CNN trained on labels shifted by -120/-60/+60/+120 s (wrong labels). If it scores like with true labels, the model sees no vehicles. Result: same or higher AP than with true labels -> no vehicle signal.",
+    "params": {
+      "preprocess": "coherent",
+      "shifts_s": "-120,-60,60,120",
+      "seeds": "42,1,2"
+    },
+    "metrics": {
+      "val_ap_shift_m120_seed_42": 0.0729,
+      "val_ap_shift_m120_seed_1": 0.059,
+      "val_ap_shift_m120_seed_2": 0.2227,
+      "val_ap_shift_m60_seed_42": 0.3652,
+      "val_ap_shift_m60_seed_1": 0.0744,
+      "val_ap_shift_m60_seed_2": 0.1081,
+      "val_ap_shift_p60_seed_42": 0.0632,
+      "val_ap_shift_p60_seed_1": 0.1302,
+      "val_ap_shift_p60_seed_2": 0.1062,
+      "val_ap_shift_p120_seed_42": 0.1553,
+      "val_ap_shift_p120_seed_1": 0.0596,
+      "val_ap_shift_p120_seed_2": 0.1027,
+      "val_ap_mean": 0.12662500000000002,
+      "random_ap_range_low": 0.024,
+      "random_ap_range_high": 0.06
+    },
+    "tags": {},
+    "artifacts": []
+  },
+  {
+    "experiment": "ofc-optical-validation",
+    "name": "cnn-fusion-seed-sweep",
+    "description": "CNN (preprocess=fusion, window 16 s, 200 ms columns) trained with 5 seeds; chronological 80/20 split, 6 vehicles in validation. Best-epoch val AP.",
+    "params": {
+      "preprocess": "fusion",
+      "seeds": "42,1,2,3,4",
+      "window_seconds": 16,
+      "column_ms": 200
+    },
+    "metrics": {
+      "val_ap_seed_42": 0.0347,
+      "val_ap_seed_1": 0.042,
+      "val_ap_seed_2": 0.0377,
+      "val_ap_seed_3": 0.0464,
+      "val_ap_seed_4": 0.0495,
+      "val_ap_mean": 0.04206,
+      "val_ap_min": 0.0347,
+      "val_ap_max": 0.0495,
+      "random_ap": 0.036
+    },
+    "tags": {},
+    "artifacts": []
+  },
+  {
+    "experiment": "ofc-optical-validation",
+    "name": "cnn-fusion-label-shift-control",
+    "description": "Same CNN trained on labels shifted by -120/-60/+60/+120 s (wrong labels). If it scores like with true labels, the model sees no vehicles. Result: same or higher AP than with true labels -> no vehicle signal.",
+    "params": {
+      "preprocess": "fusion",
+      "shifts_s": "-120,-60,60,120",
+      "seeds": "42,1,2"
+    },
+    "metrics": {
+      "val_ap_shift_m120_seed_42": 0.2886,
+      "val_ap_shift_m120_seed_1": 0.1017,
+      "val_ap_shift_m120_seed_2": 0.1097,
+      "val_ap_shift_m60_seed_42": 0.2123,
+      "val_ap_shift_m60_seed_1": 0.2051,
+      "val_ap_shift_m60_seed_2": 0.2899,
+      "val_ap_shift_p60_seed_42": 0.0934,
+      "val_ap_shift_p60_seed_1": 0.1135,
+      "val_ap_shift_p60_seed_2": 0.1954,
+      "val_ap_shift_p120_seed_42": 0.064,
+      "val_ap_shift_p120_seed_1": 0.0823,
+      "val_ap_shift_p120_seed_2": 0.0856,
+      "val_ap_mean": 0.15345833333333334,
+      "random_ap_range_low": 0.024,
+      "random_ap_range_high": 0.06
+    },
+    "tags": {},
+    "artifacts": []
+  },
+  {
+    "experiment": "ofc-optical-validation",
+    "name": "forward-kernel-clock-bw5",
+    "description": "Traffic-cycle kernel prior, Gaussian bw 5 s. Forward-in-time check: rolling (fit on first 300/405/510/615 s, score next 105 s after 120 s gap) and fixed (fit first 300, score 420-840). Random AP 0.057.",
+    "params": {
+      "protocol": "rolling+fixed forward",
+      "gap_s": 120
+    },
+    "metrics": {
+      "rolling_ap": 0.162,
+      "fixed_ap": 0.064,
+      "random_ap": 0.057
+    },
+    "tags": {},
+    "artifacts": []
+  },
+  {
+    "experiment": "ofc-optical-validation",
+    "name": "forward-kernel-clock-bw8",
+    "description": "Kernel prior bw 8 s (used in cycle_wide/V4-V9). Forward-in-time check: rolling (fit on first 300/405/510/615 s, score next 105 s after 120 s gap) and fixed (fit first 300, score 420-840). Random AP 0.057.",
+    "params": {
+      "protocol": "rolling+fixed forward",
+      "gap_s": 120
+    },
+    "metrics": {
+      "rolling_ap": 0.163,
+      "fixed_ap": 0.063,
+      "random_ap": 0.057
+    },
+    "tags": {},
+    "artifacts": []
+  },
+  {
+    "experiment": "ofc-optical-validation",
+    "name": "forward-kernel-clock-bw12",
+    "description": "Kernel prior bw 12 s. Forward-in-time check: rolling (fit on first 300/405/510/615 s, score next 105 s after 120 s gap) and fixed (fit first 300, score 420-840). Random AP 0.057.",
+    "params": {
+      "protocol": "rolling+fixed forward",
+      "gap_s": 120
+    },
+    "metrics": {
+      "rolling_ap": 0.146,
+      "fixed_ap": 0.064,
+      "random_ap": 0.057
+    },
+    "tags": {},
+    "artifacts": []
+  },
+  {
+    "experiment": "ofc-optical-validation",
+    "name": "forward-harmonic-clock",
+    "description": "Logistic regression on sin/cos of phase + 2nd harmonic, period by penalised loss. Forward-in-time check: rolling (fit on first 300/405/510/615 s, score next 105 s after 120 s gap) and fixed (fit first 300, score 420-840). Random AP 0.057.",
+    "params": {
+      "protocol": "rolling+fixed forward",
+      "gap_s": 120
+    },
+    "metrics": {
+      "rolling_ap": 0.174,
+      "fixed_ap": 0.229,
+      "random_ap": 0.057
+    },
+    "tags": {},
+    "artifacts": []
+  },
+  {
+    "experiment": "ofc-optical-validation",
+    "name": "forward-pm1000-features-alone",
+    "description": "Logistic regression on PM1000 1-s features (2-16 s windows). Forward-in-time check: rolling (fit on first 300/405/510/615 s, score next 105 s after 120 s gap) and fixed (fit first 300, score 420-840). Random AP 0.057.",
+    "params": {
+      "protocol": "rolling+fixed forward",
+      "gap_s": 120
+    },
+    "metrics": {
+      "rolling_ap": 0.064,
+      "fixed_ap": 0.059,
+      "random_ap": 0.057
+    },
+    "tags": {},
+    "artifacts": []
+  },
+  {
+    "experiment": "ofc-optical-validation",
+    "name": "forward-pm1000-plus-kernel8",
+    "description": "PM1000 features + kernel prior. Forward-in-time check: rolling (fit on first 300/405/510/615 s, score next 105 s after 120 s gap) and fixed (fit first 300, score 420-840). Random AP 0.057.",
+    "params": {
+      "protocol": "rolling+fixed forward",
+      "gap_s": 120
+    },
+    "metrics": {
+      "rolling_ap": 0.15,
+      "fixed_ap": 0.05,
+      "random_ap": 0.057
+    },
+    "tags": {},
+    "artifacts": []
+  },
+  {
+    "experiment": "ofc-optical-validation",
+    "name": "forward-pm1000-plus-harmonic",
+    "description": "PM1000 features + harmonic prior. Forward-in-time check: rolling (fit on first 300/405/510/615 s, score next 105 s after 120 s gap) and fixed (fit first 300, score 420-840). Random AP 0.057.",
+    "params": {
+      "protocol": "rolling+fixed forward",
+      "gap_s": 120
+    },
+    "metrics": {
+      "rolling_ap": 0.142,
+      "fixed_ap": 0.152,
+      "random_ap": 0.057
+    },
+    "tags": {},
+    "artifacts": []
+  },
+  {
+    "experiment": "ofc-optical-validation",
+    "name": "forward-coherent-features-alone",
+    "description": "Logistic regression on coherent 1-s features. Forward-in-time check: rolling (fit on first 300/405/510/615 s, score next 105 s after 120 s gap) and fixed (fit first 300, score 420-840). Random AP 0.057.",
+    "params": {
+      "protocol": "rolling+fixed forward",
+      "gap_s": 120
+    },
+    "metrics": {
+      "rolling_ap": 0.049,
+      "fixed_ap": 0.047,
+      "random_ap": 0.057
+    },
+    "tags": {},
+    "artifacts": []
+  },
+  {
+    "experiment": "ofc-optical-validation",
+    "name": "forward-coherent-plus-kernel8",
+    "description": "Coherent features + kernel prior. Forward-in-time check: rolling (fit on first 300/405/510/615 s, score next 105 s after 120 s gap) and fixed (fit first 300, score 420-840). Random AP 0.057.",
+    "params": {
+      "protocol": "rolling+fixed forward",
+      "gap_s": 120
+    },
+    "metrics": {
+      "rolling_ap": 0.117,
+      "fixed_ap": 0.051,
+      "random_ap": 0.057
+    },
+    "tags": {},
+    "artifacts": []
+  },
+  {
+    "experiment": "ofc-optical-validation",
+    "name": "forward-coherent-plus-harmonic",
+    "description": "Coherent features + harmonic prior. Forward-in-time check: rolling (fit on first 300/405/510/615 s, score next 105 s after 120 s gap) and fixed (fit first 300, score 420-840). Random AP 0.057.",
+    "params": {
+      "protocol": "rolling+fixed forward",
+      "gap_s": 120
+    },
+    "metrics": {
+      "rolling_ap": 0.112,
+      "fixed_ap": 0.17,
+      "random_ap": 0.057
+    },
+    "tags": {},
+    "artifacts": []
+  },
+  {
+    "experiment": "ofc-optical-validation",
+    "name": "forward-fusion-plus-kernel8",
+    "description": "PM1000+coherent features + kernel prior. Forward-in-time check: rolling (fit on first 300/405/510/615 s, score next 105 s after 120 s gap) and fixed (fit first 300, score 420-840). Random AP 0.057.",
+    "params": {
+      "protocol": "rolling+fixed forward",
+      "gap_s": 120
+    },
+    "metrics": {
+      "rolling_ap": 0.124,
+      "fixed_ap": 0.049,
+      "random_ap": 0.057
+    },
+    "tags": {},
+    "artifacts": []
+  },
+  {
+    "experiment": "ofc-optical-validation",
+    "name": "forward-fusion-plus-harmonic",
+    "description": "PM1000+coherent features + harmonic prior. Forward-in-time check: rolling (fit on first 300/405/510/615 s, score next 105 s after 120 s gap) and fixed (fit first 300, score 420-840). Random AP 0.057.",
+    "params": {
+      "protocol": "rolling+fixed forward",
+      "gap_s": 120
+    },
+    "metrics": {
+      "rolling_ap": 0.134,
+      "fixed_ap": 0.167,
+      "random_ap": 0.057
+    },
+    "tags": {},
+    "artifacts": []
+  },
+  {
+    "experiment": "ofc-optical-validation",
+    "name": "cycle-uncertainty-fixed-bw5",
+    "description": "Cycle prior with period uncertainty. Period 96.1 +- 1.07 s (bootstrap over 11 platoons). growing-window: bw = sqrt(5^2 + (cycles from train centre * 1.07)^2). far = fit first 420 s, score last 300 s.",
+    "params": {
+      "period_sigma_s": 1.07
+    },
+    "metrics": {
+      "rolling_ap": 0.13,
+      "fixed_ap": 0.065,
+      "far_ap": 0.154
+    },
+    "tags": {},
+    "artifacts": []
+  },
+  {
+    "experiment": "ofc-optical-validation",
+    "name": "cycle-uncertainty-fixed-bw8",
+    "description": "Cycle prior with period uncertainty. Period 96.1 +- 1.07 s (bootstrap over 11 platoons). growing-window: bw = sqrt(5^2 + (cycles from train centre * 1.07)^2). far = fit first 420 s, score last 300 s.",
+    "params": {
+      "period_sigma_s": 1.07
+    },
+    "metrics": {
+      "rolling_ap": 0.148,
+      "fixed_ap": 0.066,
+      "far_ap": 0.221
+    },
+    "tags": {},
+    "artifacts": []
+  },
+  {
+    "experiment": "ofc-optical-validation",
+    "name": "cycle-uncertainty-fixed-bw12",
+    "description": "Cycle prior with period uncertainty. Period 96.1 +- 1.07 s (bootstrap over 11 platoons). growing-window: bw = sqrt(5^2 + (cycles from train centre * 1.07)^2). far = fit first 420 s, score last 300 s.",
+    "params": {
+      "period_sigma_s": 1.07
+    },
+    "metrics": {
+      "rolling_ap": 0.142,
+      "fixed_ap": 0.064,
+      "far_ap": 0.177
+    },
+    "tags": {},
+    "artifacts": []
+  },
+  {
+    "experiment": "ofc-optical-validation",
+    "name": "cycle-uncertainty-bootstrap-period-bw5",
+    "description": "Cycle prior with period uncertainty. Period 96.1 +- 1.07 s (bootstrap over 11 platoons). growing-window: bw = sqrt(5^2 + (cycles from train centre * 1.07)^2). far = fit first 420 s, score last 300 s.",
+    "params": {
+      "period_sigma_s": 1.07
+    },
+    "metrics": {
+      "rolling_ap": 0.148,
+      "fixed_ap": 0.054,
+      "far_ap": 0.181
+    },
+    "tags": {},
+    "artifacts": []
+  },
+  {
+    "experiment": "ofc-optical-validation",
+    "name": "cycle-uncertainty-growing-window",
+    "description": "Cycle prior with period uncertainty. Period 96.1 +- 1.07 s (bootstrap over 11 platoons). growing-window: bw = sqrt(5^2 + (cycles from train centre * 1.07)^2). far = fit first 420 s, score last 300 s.",
+    "params": {
+      "period_sigma_s": 1.07
+    },
+    "metrics": {
+      "rolling_ap": 0.166,
+      "fixed_ap": 0.105,
+      "far_ap": 0.164
+    },
+    "tags": {},
+    "artifacts": []
+  },
+  {
+    "experiment": "ofc-optical-validation",
+    "name": "optical-activity-vs-vehicle-count",
+    "description": "Does optical activity grow with the number of vehicles in a 30/60 s window (overlapping signals)? Spearman |r| up to 0.28 with mixed signs, ~14 independent 60-s windows -> noise.",
+    "params": {},
+    "metrics": {
+      "max_abs_spearman": 0.28,
+      "independent_windows": 14
+    },
+    "tags": {},
+    "artifacts": []
+  },
+  {
+    "experiment": "ofc-das-validation",
+    "name": "cnn-forward-1-seed",
+    "description": "Our DAS CNN (8 s window, 480-740 m) trained on forward prefixes 300/405/510/615 s, scored on next 105 s after 120 s gap (pooled).",
+    "params": {},
+    "metrics": {
+      "rolling_ap": 0.219,
+      "random_ap": 0.057
+    },
+    "tags": {},
+    "artifacts": []
+  },
+  {
+    "experiment": "ofc-das-validation",
+    "name": "cnn-forward-2-seeds",
+    "description": "Mean logit of 2 CNN seeds, same protocol.",
+    "params": {},
+    "metrics": {
+      "rolling_ap": 0.236
+    },
+    "tags": {},
+    "artifacts": []
+  },
+  {
+    "experiment": "ofc-das-validation",
+    "name": "cnn-forward-2-seeds-plus-clock",
+    "description": "2-seed CNN logit + 0.5 * harmonic clock logit.",
+    "params": {},
+    "metrics": {
+      "rolling_ap": 0.246
+    },
+    "tags": {},
+    "artifacts": []
+  },
+  {
+    "experiment": "ofc-das-validation",
+    "name": "folds-v9-reproduction",
+    "description": "V9 DAS reproduced (cycle_das.py: logistic regression on 1 s and 2 s features + 25% crop 28:47). Folds: train first 336/504/672 s, validate next 168 s (11/11/6 vehicles).",
+    "params": {
+      "folds": "336,504,672",
+      "val_len_s": 168
+    },
+    "metrics": {
+      "ap_fold1": 0.2654,
+      "ap_fold2": 0.3065,
+      "ap_fold3": 0.5977,
+      "ap_mean": 0.38986666666666664
+    },
+    "tags": {},
+    "artifacts": []
+  },
+  {
+    "experiment": "ofc-das-validation",
+    "name": "folds-v4-reproduction",
+    "description": "V4 DAS reproduced. Folds: train first 336/504/672 s, validate next 168 s (11/11/6 vehicles).",
+    "params": {
+      "folds": "336,504,672",
+      "val_len_s": 168
+    },
+    "metrics": {
+      "ap_fold1": 0.2636,
+      "ap_fold2": 0.295,
+      "ap_fold3": 0.6016,
+      "ap_mean": 0.3867333333333334
+    },
+    "tags": {},
+    "artifacts": []
+  },
+  {
+    "experiment": "ofc-das-validation",
+    "name": "folds-v9-plus-0.1-kernel-clock",
+    "description": "V9 logit + 0.1 * kernel clock. Folds: train first 336/504/672 s, validate next 168 s (11/11/6 vehicles).",
+    "params": {
+      "folds": "336,504,672",
+      "val_len_s": 168
+    },
+    "metrics": {
+      "ap_fold1": 0.2618,
+      "ap_fold2": 0.3019,
+      "ap_fold3": 0.6003,
+      "ap_mean": 0.38799999999999996
+    },
+    "tags": {},
+    "artifacts": []
+  },
+  {
+    "experiment": "ofc-das-validation",
+    "name": "folds-v9-plus-0.5-kernel-clock",
+    "description": "V9 logit + 0.5 * kernel clock. Folds: train first 336/504/672 s, validate next 168 s (11/11/6 vehicles).",
+    "params": {
+      "folds": "336,504,672",
+      "val_len_s": 168
+    },
+    "metrics": {
+      "ap_fold1": 0.2479,
+      "ap_fold2": 0.2886,
+      "ap_fold3": 0.6039,
+      "ap_mean": 0.3801333333333334
+    },
+    "tags": {},
+    "artifacts": []
+  },
+  {
+    "experiment": "ofc-das-validation",
+    "name": "folds-v9-minus-0.2-max-prev-4s",
+    "description": "Causal sharpening: minus 0.2 * max logit of previous 4 s. Folds: train first 336/504/672 s, validate next 168 s (11/11/6 vehicles).",
+    "params": {
+      "folds": "336,504,672",
+      "val_len_s": 168
+    },
+    "metrics": {
+      "ap_fold1": 0.2403,
+      "ap_fold2": 0.2985,
+      "ap_fold3": 0.6234,
+      "ap_mean": 0.38739999999999997
+    },
+    "tags": {},
+    "artifacts": []
+  },
+  {
+    "experiment": "ofc-das-validation",
+    "name": "folds-v9-plus-0.3-rising-edge",
+    "description": "Plus 0.3 * (z(t) - z(t-1)). Folds: train first 336/504/672 s, validate next 168 s (11/11/6 vehicles).",
+    "params": {
+      "folds": "336,504,672",
+      "val_len_s": 168
+    },
+    "metrics": {
+      "ap_fold1": 0.252,
+      "ap_fold2": 0.2948,
+      "ap_fold3": 0.5883,
+      "ap_mean": 0.3783666666666667
+    },
+    "tags": {},
+    "artifacts": []
+  },
+  {
+    "experiment": "ofc-das-validation",
+    "name": "folds-pool8-1s",
+    "description": "Logistic regression, row pooling 8, last 1 s, both channels. Folds: train first 336/504/672 s, validate next 168 s (11/11/6 vehicles).",
+    "params": {
+      "folds": "336,504,672",
+      "val_len_s": 168
+    },
+    "metrics": {
+      "ap_fold1": 0.2776,
+      "ap_fold2": 0.2776,
+      "ap_fold3": 0.4625,
+      "ap_mean": 0.33923333333333333
+    },
+    "tags": {},
+    "artifacts": []
+  },
+  {
+    "experiment": "ofc-das-validation",
+    "name": "folds-pool8-2s",
+    "description": "pool 8, last 2 s. Folds: train first 336/504/672 s, validate next 168 s (11/11/6 vehicles).",
+    "params": {
+      "folds": "336,504,672",
+      "val_len_s": 168
+    },
+    "metrics": {
+      "ap_fold1": 0.2545,
+      "ap_fold2": 0.2386,
+      "ap_fold3": 0.5277,
+      "ap_mean": 0.34026666666666666
+    },
+    "tags": {},
+    "artifacts": []
+  },
+  {
+    "experiment": "ofc-das-validation",
+    "name": "folds-pool4-3s",
+    "description": "pool 4, last 3 s. Folds: train first 336/504/672 s, validate next 168 s (11/11/6 vehicles).",
+    "params": {
+      "folds": "336,504,672",
+      "val_len_s": 168
+    },
+    "metrics": {
+      "ap_fold1": 0.2346,
+      "ap_fold2": 0.2771,
+      "ap_fold3": 0.5272,
+      "ap_mean": 0.3463
+    },
+    "tags": {},
+    "artifacts": []
+  },
+  {
+    "experiment": "ofc-das-validation",
+    "name": "folds-pool2-2s",
+    "description": "pool 2, last 2 s. Folds: train first 336/504/672 s, validate next 168 s (11/11/6 vehicles).",
+    "params": {
+      "folds": "336,504,672",
+      "val_len_s": 168
+    },
+    "metrics": {
+      "ap_fold1": 0.227,
+      "ap_fold2": 0.28,
+      "ap_fold3": 0.5407,
+      "ap_mean": 0.34923333333333334
+    },
+    "tags": {},
+    "artifacts": []
+  },
+  {
+    "experiment": "ofc-das-validation",
+    "name": "folds-pool8-2s-log-rms-only",
+    "description": "pool 8, last 2 s, log RMS only. Folds: train first 336/504/672 s, validate next 168 s (11/11/6 vehicles).",
+    "params": {
+      "folds": "336,504,672",
+      "val_len_s": 168
+    },
+    "metrics": {
+      "ap_fold1": 0.2224,
+      "ap_fold2": 0.2949,
+      "ap_fold3": 0.3797,
+      "ap_mean": 0.299
+    },
+    "tags": {},
+    "artifacts": []
+  },
+  {
+    "experiment": "ofc-das-validation",
+    "name": "folds-pool8-2s-phase-step-only",
+    "description": "pool 8, last 2 s, phase step only. Folds: train first 336/504/672 s, validate next 168 s (11/11/6 vehicles).",
+    "params": {
+      "folds": "336,504,672",
+      "val_len_s": 168
+    },
+    "metrics": {
+      "ap_fold1": 0.1359,
+      "ap_fold2": 0.1855,
+      "ap_fold3": 0.4978,
+      "ap_mean": 0.2730666666666667
+    },
+    "tags": {},
+    "artifacts": []
+  },
+  {
+    "experiment": "ofc-das-validation",
+    "name": "folds-ensemble-18-logreg",
+    "description": "Mean of 18 logistic models (pool 8/4/2 x 1/2/3 s x 2 C). Folds: train first 336/504/672 s, validate next 168 s (11/11/6 vehicles).",
+    "params": {
+      "folds": "336,504,672",
+      "val_len_s": 168
+    },
+    "metrics": {
+      "ap_fold1": 0.2542,
+      "ap_fold2": 0.292,
+      "ap_fold3": 0.5949,
+      "ap_mean": 0.3803666666666667
+    },
+    "tags": {},
+    "artifacts": []
+  },
+  {
+    "experiment": "ofc-das-validation",
+    "name": "folds-cnn-seed42-folds",
+    "description": "Our CNN, seed 42 (best epoch chosen on the same fold -> optimistic). Folds: train first 336/504/672 s, validate next 168 s (11/11/6 vehicles).",
+    "params": {
+      "folds": "336,504,672",
+      "val_len_s": 168
+    },
+    "metrics": {
+      "ap_fold1": 0.4431,
+      "ap_fold2": 0.2232,
+      "ap_fold3": 0.3618,
+      "ap_mean": 0.3427
+    },
+    "tags": {},
+    "artifacts": []
+  },
+  {
+    "experiment": "ofc-das-validation",
+    "name": "folds-v9-cnn-rank-blend-50-50",
+    "description": "Rank average 50/50 of V9 and 3-seed CNN (unstable: +0.15/-0.07/-0.03). Folds: train first 336/504/672 s, validate next 168 s (11/11/6 vehicles).",
+    "params": {
+      "folds": "336,504,672",
+      "val_len_s": 168
+    },
+    "metrics": {
+      "ap_fold1": 0.4181,
+      "ap_fold2": 0.2367,
+      "ap_fold3": 0.5633,
+      "ap_mean": 0.4060333333333333
+    },
+    "tags": {},
+    "artifacts": []
+  },
+  {
+    "experiment": "ofc-kaggle-submissions",
+    "name": "submission",
+    "description": "All four columns from our models: DAS CNN (GPU, AP 0.47 val) + PM1000/coherent/fusion CNNs. Public LB scores only 180 s per test split (~9 vehicles): differences < 0.02 are noise.",
+    "params": {
+      "file": "submission.csv"
+    },
+    "metrics": {
+      "public_lb": 0.12082
+    },
+    "tags": {
+      "models": "das_detector_cnn/1, pm1000_detector_cnn/1, coherent_detector_cnn/1, fusion_detector_cnn/1"
+    },
+    "artifacts": ["predictions/submission.csv"]
+  },
+  {
+    "experiment": "ofc-kaggle-submissions",
+    "name": "submission_cycle_prior",
+    "description": "p_das = DAS CNN; optical columns = traffic-cycle kernel prior bw 5 s. Public LB scores only 180 s per test split (~9 vehicles): differences < 0.02 are noise.",
+    "params": {
+      "file": "submission_cycle_prior.csv"
+    },
+    "metrics": {
+      "public_lb": 0.223
+    },
+    "tags": {
+      "models": "traffic_cycle_kernel/1"
+    },
+    "artifacts": ["predictions/submission_cycle_prior.csv"]
+  },
+  {
+    "experiment": "ofc-kaggle-submissions",
+    "name": "submission_das_x_cycle",
+    "description": "p_das = sqrt(DAS CNN * kernel prior bw5); optical = kernel bw5. Public LB scores only 180 s per test split (~9 vehicles): differences < 0.02 are noise.",
+    "params": {
+      "file": "submission_das_x_cycle.csv"
+    },
+    "metrics": {
+      "public_lb": 0.22822
+    },
+    "tags": {
+      "models": "traffic_cycle_kernel/1"
+    },
+    "artifacts": ["predictions/submission_das_x_cycle.csv"]
+  },
+  {
+    "experiment": "ofc-kaggle-submissions",
+    "name": "submission_cycle_wide",
+    "description": "p_das = DAS CNN; optical = kernel prior bw 8 s. Public LB scores only 180 s per test split (~9 vehicles): differences < 0.02 are noise.",
+    "params": {
+      "file": "submission_cycle_wide.csv"
+    },
+    "metrics": {
+      "public_lb": 0.25602
+    },
+    "tags": {
+      "models": "traffic_cycle_kernel/2"
+    },
+    "artifacts": ["predictions/submission_cycle_wide.csv"]
+  },
+  {
+    "experiment": "ofc-kaggle-submissions",
+    "name": "submission_harmonic_clock",
+    "description": "p_das = DAS CNN logit + 0.5 harmonic clock; optical = harmonic clock. Public LB scores only 180 s per test split (~9 vehicles): differences < 0.02 are noise.",
+    "params": {
+      "file": "submission_harmonic_clock.csv"
+    },
+    "metrics": {
+      "public_lb": 0.2
+    },
+    "tags": {
+      "models": "traffic_cycle_harmonic/1"
+    },
+    "artifacts": ["predictions/submission_harmonic_clock.csv"]
+  },
+  {
+    "experiment": "ofc-kaggle-submissions",
+    "name": "submission_cycle_wide_das_v2",
+    "description": "(user log) 60% logistic DAS + 40% CNN DAS; optical from cycle_wide. Public LB scores only 180 s per test split (~9 vehicles): differences < 0.02 are noise.",
+    "params": {
+      "file": "submission_cycle_wide_das_v2.csv"
+    },
+    "metrics": {
+      "public_lb": 0.28669
+    },
+    "tags": {},
+    "artifacts": ["predictions/submission_cycle_wide_das_v2.csv"]
+  },
+  {
+    "experiment": "ofc-kaggle-submissions",
+    "name": "submission_v3_das",
+    "description": "(user log) 85% logistic DAS + 15% CNN. Public LB scores only 180 s per test split (~9 vehicles): differences < 0.02 are noise.",
+    "params": {
+      "file": "submission_v3_das.csv"
+    },
+    "metrics": {
+      "public_lb": 0.2881
+    },
+    "tags": {},
+    "artifacts": ["predictions/submission_v3_das.csv"]
+  },
+  {
+    "experiment": "ofc-kaggle-submissions",
+    "name": "submission_v4_das",
+    "description": "(user log) 100% logistic DAS (cycle_das.py). Public LB scores only 180 s per test split (~9 vehicles): differences < 0.02 are noise.",
+    "params": {
+      "file": "submission_v4_das.csv"
+    },
+    "metrics": {
+      "public_lb": 0.28967
+    },
+    "tags": {},
+    "artifacts": ["predictions/submission_v4_das.csv"]
+  },
+  {
+    "experiment": "ofc-kaggle-submissions",
+    "name": "submission_v5_fusion",
+    "description": "(user log) from V4, p_fusion replaced by new time prior + both instruments. Public LB scores only 180 s per test split (~9 vehicles): differences < 0.02 are noise.",
+    "params": {
+      "file": "submission_v5_fusion.csv"
+    },
+    "metrics": {
+      "public_lb": 0.24896
+    },
+    "tags": {},
+    "artifacts": ["predictions/submission_v5_fusion.csv"]
+  },
+  {
+    "experiment": "ofc-kaggle-submissions",
+    "name": "submission_v6_coherent",
+    "description": "(user log) from V4, p_coherent 95% prior + 5% SOP-step rank. Public LB scores only 180 s per test split (~9 vehicles): differences < 0.02 are noise.",
+    "params": {
+      "file": "submission_v6_coherent.csv"
+    },
+    "metrics": {
+      "public_lb": 0.27378
+    },
+    "tags": {},
+    "artifacts": ["predictions/submission_v6_coherent.csv"]
+  },
+  {
+    "experiment": "ofc-kaggle-submissions",
+    "name": "submission_v7_cycle",
+    "description": "(user log) from V4, p_coherent = two time harmonics. Public LB scores only 180 s per test split (~9 vehicles): differences < 0.02 are noise.",
+    "params": {
+      "file": "submission_v7_cycle.csv"
+    },
+    "metrics": {
+      "public_lb": 0.27421
+    },
+    "tags": {},
+    "artifacts": ["predictions/submission_v7_cycle.csv"]
+  },
+  {
+    "experiment": "ofc-kaggle-submissions",
+    "name": "submission_v8_das",
+    "description": "(user log) 75% V4 DAS + 25% crop model rows 23:47. Public LB scores only 180 s per test split (~9 vehicles): differences < 0.02 are noise.",
+    "params": {
+      "file": "submission_v8_das.csv"
+    },
+    "metrics": {
+      "public_lb": 0.29446
+    },
+    "tags": {},
+    "artifacts": ["predictions/submission_v8_das.csv"]
+  },
+  {
+    "experiment": "ofc-kaggle-submissions",
+    "name": "submission_v9_das",
+    "description": "(user log) 75% V4 DAS + 25% crop model rows 28:47. Best public. Public LB scores only 180 s per test split (~9 vehicles): differences < 0.02 are noise.",
+    "params": {
+      "file": "submission_v9_das.csv"
+    },
+    "metrics": {
+      "public_lb": 0.2983
+    },
+    "tags": {
+      "models": "traffic_cycle_kernel/2"
+    },
+    "artifacts": ["predictions/submission_v9_das.csv"]
+  },
+  {
+    "experiment": "ofc-kaggle-submissions",
+    "name": "submission_v10_growing_cycle",
+    "description": "p_das from V9; optical = cycle prior with window growing with distance from train (7.6-14 s public, 15-20 s private). Public LB scores only 180 s per test split (~9 vehicles): differences < 0.02 are noise.",
+    "params": {
+      "file": "submission_v10_growing_cycle.csv"
+    },
+    "metrics": {
+      "public_lb": 0.29555
+    },
+    "tags": {
+      "models": "traffic_cycle_kernel/3"
+    },
+    "artifacts": ["predictions/submission_v10_growing_cycle.csv"]
+  }
+]

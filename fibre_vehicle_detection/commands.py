@@ -4,6 +4,7 @@ Usage: `python -m fibre_vehicle_detection.commands <command> [overrides]`.
 
 Every command accepts Hydra overrides as extra arguments, for example
 `python -m fibre_vehicle_detection.commands train train.max_epochs=5`.
+The sensor (task) is chosen with `preprocess=das|pm1000|coherent|fusion`.
 """
 
 import logging
@@ -15,8 +16,11 @@ from hydra import compose, initialize_config_dir
 from omegaconf import DictConfig
 
 from fibre_vehicle_detection.constants import CONFIG_DIR, CONFIG_NAME
-from fibre_vehicle_detection.data.das_reader import load_or_build_features
 from fibre_vehicle_detection.data.download import ensure_raw_data
+from fibre_vehicle_detection.data.features import (
+    features_cache_path,
+    load_or_build_features,
+)
 from fibre_vehicle_detection.export.onnx_export import export_onnx, model_input_shape
 from fibre_vehicle_detection.export.tensorrt_export import build_tensorrt_engine
 from fibre_vehicle_detection.export.triton import prepare_model_repository, query_triton
@@ -45,20 +49,22 @@ def load_config(overrides: tuple[str, ...]) -> DictConfig:
 
 
 def download_data(*overrides: str) -> None:
-    """Get the raw training split via DVC, or from the public archive."""
+    """Get the raw training split via DVC, or from the public archives."""
     cfg = load_config(overrides)
-    LOGGER.info("Raw data is in %s", ensure_raw_data(cfg.data))
+    LOGGER.info(
+        "Raw data is in %s", ensure_raw_data(cfg.data, cfg.preprocess.sensor_subdirs)
+    )
 
 
 def preprocess(*overrides: str) -> None:
-    """Decode DAS PNG chunks of the training split into a cached feature timeline."""
+    """Turn the raw recordings of the training split into a cached feature timeline."""
     cfg = load_config(overrides)
-    raw_dir = ensure_raw_data(cfg.data)
-    split = cfg.data.train_split
-    cache_path = resolve_path(cfg.data.processed_dir) / f"{split}.npz"
-    features, _ = load_or_build_features(
-        raw_dir / split / cfg.data.das_subdir, cache_path, cfg.preprocess
+    raw_dir = ensure_raw_data(cfg.data, cfg.preprocess.sensor_subdirs)
+    split_dir = raw_dir / cfg.data.train_split
+    cache_path = features_cache_path(
+        resolve_path(cfg.data.processed_dir), split_dir, cfg.preprocess
     )
+    features, _ = load_or_build_features(split_dir, cache_path, cfg.preprocess)
     LOGGER.info("Features %s cached in %s", features.shape, cache_path)
 
 
@@ -113,7 +119,9 @@ def prepare_triton(*overrides: str) -> None:
 def triton_infer(*overrides: str) -> None:
     """Send a few windows to a running Triton server and compare with PyTorch."""
     cfg = load_config(overrides)
-    data_dir = ensure_input_dir(resolve_path(cfg.infer.data_dir), cfg.data)
+    data_dir = ensure_input_dir(
+        resolve_path(cfg.infer.data_dir), cfg.data, cfg.preprocess.sensor_subdirs
+    )
     checkpoint_path = ensure_checkpoint(
         resolve_path(cfg.export.checkpoint_path), cfg.export.models_dvc_remote
     )

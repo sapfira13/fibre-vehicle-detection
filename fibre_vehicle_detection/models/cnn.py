@@ -1,4 +1,9 @@
-"""Small 2D CNN over DAS windows [channel, fibre location, time]."""
+"""Small 2D CNN over sensor windows [channel, row, time].
+
+For DAS the rows are fibre locations. The optical streams have a single row,
+so for them the network works as a 1D CNN along time: kernels and pooling only
+span the row axis while there is more than one row left.
+"""
 
 import torch
 from torch import nn
@@ -6,17 +11,21 @@ from torch import nn
 POOL_SIZE = 2
 
 
-def conv_block(in_channels: int, out_channels: int, kernel_size: int) -> nn.Sequential:
-    """Conv -> BatchNorm -> ReLU -> 2x2 max pooling."""
+def conv_block(
+    in_channels: int, out_channels: int, kernel_size: int, row_count: int
+) -> nn.Sequential:
+    """Conv -> BatchNorm -> ReLU -> max pooling (over rows only if there are several)."""
+    row_kernel = kernel_size if row_count > 1 else 1
+    row_pool = POOL_SIZE if row_count >= POOL_SIZE else 1
     return nn.Sequential(
-        nn.Conv2d(in_channels, out_channels, kernel_size, padding="same"),
+        nn.Conv2d(in_channels, out_channels, (row_kernel, kernel_size), padding="same"),
         nn.BatchNorm2d(out_channels),
         nn.ReLU(inplace=True),
-        nn.MaxPool2d(POOL_SIZE),
+        nn.MaxPool2d((row_pool, POOL_SIZE)),
     )
 
 
-class DasDetector(nn.Module):
+class WindowDetector(nn.Module):
     """Normalises raw window features and returns one vehicle logit per window.
 
     Normalisation statistics are stored as buffers, so they travel with the
@@ -34,11 +43,12 @@ class DasDetector(nn.Module):
         super().__init__()
         self.register_buffer("channel_mean", channel_mean.unsqueeze(-1))
         self.register_buffer("channel_std", channel_std.unsqueeze(-1))
-        in_channels = channel_mean.shape[0]
+        in_channels, row_count = channel_mean.shape
         blocks = []
         for out_channels in conv_channels:
-            blocks.append(conv_block(in_channels, out_channels, kernel_size))
+            blocks.append(conv_block(in_channels, out_channels, kernel_size, row_count))
             in_channels = out_channels
+            row_count = max(row_count // POOL_SIZE, 1)
         self.features = nn.Sequential(*blocks)
         self.head = nn.Sequential(
             nn.AdaptiveAvgPool2d(1),
@@ -55,7 +65,7 @@ class DasDetector(nn.Module):
 class ProbabilityModel(nn.Module):
     """Wraps a detector so that it outputs probabilities, used for export."""
 
-    def __init__(self, detector: DasDetector) -> None:
+    def __init__(self, detector: WindowDetector) -> None:
         super().__init__()
         self.detector = detector
 

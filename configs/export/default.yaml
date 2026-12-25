@@ -1,9 +1,9 @@
-checkpoint_path: models/das_detector.ckpt
-onnx_path: models/das_detector.onnx
+checkpoint_path: models/${preprocess.name}_detector.ckpt
+onnx_path: models/${preprocess.name}_detector.onnx
 opset_version: 17
-input_name: das_window
+input_name: ${preprocess.name}_window
 output_name: probability
-tensorrt_path: models/das_detector.plan
+tensorrt_path: models/${preprocess.name}_detector.plan
 tensorrt_fp16: true
 tensorrt_workspace_mb: 1024
 max_batch_size: 32
@@ -12,7 +12,7 @@ models_dvc_remote: models_storage
 # Not named "triton": a "triton" folder in the project root shadows the triton
 # package that PyTorch looks for and breaks "import torch._dynamo".
 triton_repository: serving/model_repository
-triton_model_name: das_detector
+triton_model_name: ${preprocess.name}_detector
 triton_url: localhost:8000
 triton_timeout_seconds: 60
 triton_example_count: 8

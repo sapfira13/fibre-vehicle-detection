@@ -10,8 +10,8 @@ from lightning.pytorch.loggers import MLFlowLogger
 from omegaconf import DictConfig, OmegaConf
 
 from fibre_vehicle_detection.constants import PROJECT_ROOT
-from fibre_vehicle_detection.data.datamodule import DasDataModule
-from fibre_vehicle_detection.models.lightning_module import DasDetectorModule
+from fibre_vehicle_detection.data.datamodule import WindowDataModule
+from fibre_vehicle_detection.models.lightning_module import VehicleDetectorModule
 from fibre_vehicle_detection.paths import resolve_path
 from fibre_vehicle_detection.training.plots import save_metric_plots
 
@@ -35,9 +35,9 @@ def git_commit_id() -> str:
     return result.stdout.strip()
 
 
-def build_module(cfg: DictConfig, datamodule: DasDataModule) -> DasDetectorModule:
+def build_module(cfg: DictConfig, datamodule: WindowDataModule) -> VehicleDetectorModule:
     """Create the LightningModule using statistics fitted on the training part."""
-    return DasDetectorModule(
+    return VehicleDetectorModule(
         channel_mean=datamodule.channel_mean.tolist(),
         channel_std=datamodule.channel_std.tolist(),
         conv_channels=list(cfg.model.conv_channels),
@@ -66,7 +66,7 @@ def build_logger(cfg: DictConfig, commit_id: str) -> MLFlowLogger:
 def run_training(cfg: DictConfig) -> Path:
     """Train the detector and return the path of the best checkpoint."""
     pl.seed_everything(cfg.seed, workers=True)
-    datamodule = DasDataModule(cfg.data, cfg.preprocess, cfg.train)
+    datamodule = WindowDataModule(cfg.data, cfg.preprocess, cfg.train)
     datamodule.prepare_data()
     datamodule.setup("fit")
     module = build_module(cfg, datamodule)
